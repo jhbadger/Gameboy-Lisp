@@ -112,3 +112,60 @@ A monster-collecting RPG for the Game Boy Color. Meidomon are small spirits of t
 | `meidomon/engine.lisp`, `music.lisp`, `main.lisp` | text and saving, tunes, and the title |
 
 The code and the tables that it needs at every moment fill their 32 KB almost entirely (239 bytes are left), and about 76 KB are free in the other banks. New people, words, pictures and trainers fit easily; new rules hardly do. The build stops with an error if somebody stands in a wall or in the only way to somewhere.
+
+## Capsule Depths
+
+A dungeon game for the Game Boy Color in the manner of *Dungeon Explorer* (1989), with the people of *Hand-Me-Downs* and of *Snow Depth at Twinbrook*. Old Pon's capsule machine has gone wrong. It took the spring out of Sakuragaoka and the snow out of Twinbrook, shook them up together, and dug itself six cellars. Choose two of twelve people, go down, and bring back the six capsules.
+
+![The title, choosing Kana, Lantern Row, the Halcyon server, the Window Queen, and Ironbark](docs/capsule-depths.png)
+
+`capsule-depths.gbc` is the finished ROM (Game Boy Color only, MBC5, 256 KB, saves with a battery). To build it yourself, start NeoGenera in this folder:
+
+```lisp
+(load "capsule-depths.lisp")
+(gb:write-rom "capsule-depths.gbc")
+```
+
+| Button | In a dungeon | In Lantern Row |
+|---|---|---|
+| Arrows | walk, in eight directions | walk |
+| A | throw; held, you keep facing the same way as you walk | talk |
+| SELECT | gentle magic, for a cup of tea | |
+| B | bold magic, for a coffee | |
+| START | see what you can do; A changes who goes first, B goes back up to the street | the same |
+
+- **Magic is whatever they are good at.** Everybody has two kinds:
+
+| Who | Throws | Gentle magic | Bold magic |
+|---|---|---|---|
+| Tim | a tennis ball, which comes back | Null result: nothing happens, to you | Snow day: everything stops |
+| Tamsin | a rolling pin | Hot biscuits: small monsters become breakfast | Eight layers: cake in all directions |
+| Kerensa | a song, through walls | Falling tide: heals, and washes monsters away | High note: hurts them all |
+| Mrs. Pell | index cards | Shhh! | Withdrawn: takes out the strongest one |
+| Dr. Sartori | a heartbeat | Steady rhythm: hearts come back slowly | Clear! |
+| Fergus | gingerbread | Bagpipes: they run, and you are stronger | Collapse: a gingerbread house comes down |
+| Kana | buttons | Raincoat, Gym kit, Cloud pajamas | Ribbon Maid, Oak armor, Party dress |
+| Kenji | sparks from a game pad | Healer main: a great many hearts | Burnt soup: smoke |
+| Yui | pens | Haiku: they sit down to listen | Last line: straight to the biggest heart |
+| Ren | dumplings, three at a time | Hot soup: heals, and you are stronger | Flambe: fire in all directions |
+| Natsuki | running shoes, which come back | Second wind: faster | Hill sprints: run right through them |
+| Aya | needles | The big coat: nothing gets through | On the bias: scissors in all directions |
+
+- **Kana changes her clothes** with every spell, so the next one is a different one. The page behind START names only the first two.
+- **Two go together.** The second one follows and throws at whatever is in line. If the first one falls, the second takes over; gentle magic that heals, or the next stairs, gets the other one up again. If both fall you wake up in Lantern Row without a quarter of your coins.
+- **The way down.** Find the key, open the gate, take the stairs. There are three floors, and the third has somebody large on it. Nests make more monsters until they are broken. You can start again from the lowest floor you have reached.
+- **Lantern Row.** Everybody you can choose is there, and comes along if you ask. Old Pon lets you choose both. Mika sells tea, coffee, lunch, and three things that last. The alley and the manhole are open from the beginning; the other doors open when you have enough capsules, and each capsule makes everybody stronger.
+- **Saving** happens by itself, in Lantern Row and at every new floor.
+
+| File | What is in it |
+|---|---|
+| `capsule-depths.lisp` | the main file, which loads the others |
+| `capsule-depths/pen.lisp` | the pen that draws every picture while the game is built, and packs them into banks |
+| `capsule-depths/heroes.lisp`, `creatures.lisp`, `pictures.lisp` | the people and their faces, the 24 monsters, six bosses and everything that flies, and the two pictures |
+| `capsule-depths/places.lisp` | the cells of each place, the machine that digs the floors, and Lantern Row |
+| `capsule-depths/rules.lisp` | every number: hearts, weapons, spells, bosses, prices |
+| `capsule-depths/story.lisp` | everything that is said, also between certain pairs |
+| `capsule-depths/dungeon.lisp` | walking, fighting, monsters, magic, bosses |
+| `capsule-depths/engine.lisp`, `music.lisp`, `main.lisp` | text, pages and saving, tunes, and the course of the game |
+
+The code and the tables that it needs at every moment leave about 1.2 KB of their 32 KB, and about 125 KB are free in the other banks. While it builds, the game walks through each floor it has dug, and digs again if a key or the stairs cannot be reached.
