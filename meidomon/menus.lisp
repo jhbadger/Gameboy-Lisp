@@ -1,0 +1,195 @@
+;;;; menus.lisp -- everything that is a page of its own: the team, the bag, the shop, the trunk, the album and the map.
+
+(in-package :gb-user)
+
+(defroutine show-picture ((a u8))
+  "A picture of the whole screen, in the dark."
+  (hide-sprites) (setf rwy 144 scroll-x 0 scroll-y 0 page #x9800)
+  (fetch a 0 (+ (:%address palette-data) 8) 56)
+  (fetch a 56 (:%address portrait) 1)
+  (let ((offset u16 2368) (to u16 #x8000))
+    (dotimes (i (aref portrait 0)) (fetch a offset buffer 1024) (send buffer to 64 1) (incf offset 1024) (incf to 1024)))
+  (fetch a 64 buffer 1024) (send buffer #x9800 64 0)
+  (fetch a 1088 buffer 1024) (send buffer #x9800 64 1))
+(defroutine new-page ((title u8))
+  (fade-out) (blank-page) (setf scroll-y 252) (at-screen 1 0) (say title) (at-screen 0 1) (dotimes (i 20) (put rule)))
+(defroutine show-purse () (at-screen 13 0) (put-number coins 5) (put 99))
+
+;;; ---- one of them --------------------------------------------------------------------------------------------------------------------------------------
+
+(defroutine about ((who u8))
+  "Her portrait, kind and story."
+  (fade-out) (blank-page)
+  (show-portrait (portraits-of front) who 1 1 0 2)
+  (at-screen 9 1) (put-row species-names who 10)
+  (at-screen 9 3) (put-row kind-names (aref species-data who 0) 6)
+  (at-screen 0 15) (say-from species-words who))
+(defroutine summary ((i u8))
+  "Number I of the team."
+  (let ((who (aref team i 0)) (level (aref team i 1)))
+    (about who)
+    (at-screen 16 3) (put level-tile) (put-number level 2)
+    (dotimes (k 4)
+      (at-screen 9 (+ k 4)) (say (+ (message heart) k)) (at-screen 17 (+ k 4)) (put-number (sum-of who k level) 3))
+    (at-screen 9 8) (say (message next)) (at-screen 15 8) (put-number (- (needed level) (+ (u16 (aref team i 2)) (* (u16 (aref team i 3)) 256))) 5)
+    (at-screen 0 9) (dotimes (k 20) (put rule))
+    (dotimes (k 4)
+      (let ((m (aref team i (+ 6 k))))
+        (when (/= m 255)
+          (at-screen 0 (+ k 10)) (put-row move-names m 10)
+          (at-screen 11 (+ k 10)) (put-row kind-names (aref move-data m 0) 6)
+          (at-screen 17 (+ k 10)) (if (= (aref move-data m 1) 0) (progn (put 45) (put 45) (put 45)) (put-number (aref move-data m 1) 3)))))
+    (fade-in) (wait-a)))
+
+(defroutine team-page () (:returns u8)
+  "One of the team, or 255."
+  (new-page (message meidomon))
+  (setf line-at 0)
+  (choose 3 team-size 6 0 3 20))
+(defroutine team-menu ()
+  (loop
+    (let ((i (team-page)))
+      (when (= i 255) (return))
+      (setf line-at 0)
+      (case (choose 10 2 2 0 14 20)
+        (0 (summary i))
+        (1 (dotimes (k +record+) (let ((x (aref team 0 k))) (setf (aref team 0 k) (aref team i k) (aref team i k) x))))))))
+
+;;; ---- the bag and the shop ------------------------------------------------------------------------------------------------------------------------------
+
+(defroutine bag-page () (:returns u8)
+  "Something in the bag, or 255."
+  (new-page (message bag)) (show-purse)
+  (setf on-shelf 0 line-at 0)
+  (dotimes (i +things+) (when (> (aref bag i) 0) (setf (aref shelf on-shelf) i) (incf on-shelf)))
+  (if (= on-shelf 0)
+      (progn (at-screen 1 3) (put 45) (fade-in) (wait-a) 255)
+      (let ((i (choose 4 on-shelf 10 0 3 20))) (if (= i 255) 255 (aref shelf i)))))
+(defroutine bag-menu () (:returns bool)
+  "True if one leaves by taxi."
+  (loop
+    (let ((thing (bag-page)))
+      (cond ((= thing 255) (return))
+            ((= thing 8) (decf (aref bag 8)) (setf repel 100) (tell (message lavender)))
+            ((= thing 9) (decf (aref bag 9)) (setf area rest-area px rest-x py rest-y way 0) (jingle) (return-from bag-menu t))
+            ((< thing 3) (tell (message useless)))
+            (t (let ((i (team-page)))
+                 (when (/= i 255)
+                   (setf who-acts (aref team i 0))
+                   (if (use-thing thing i) (progn (jingle) (tell (message better))) (tell (message useless)))))))
+      (close-window)))
+  nil)
+(defroutine shop ()
+  (new-page (message bag))
+  (setf line-at 0)
+  (loop
+    (show-purse)
+    (let ((i (choose 5 +things+ 10 0 3 20)))
+      (when (= i 255) (return))
+      (if (< coins (aref thing-price i)) (progn (tell (message poor)) (close-window))
+          (progn (decf coins (aref thing-price i)) (give i 1) (setf the-thing i the-number 1) (jingle) (tell (message got)) (close-window))))))
+
+;;; ---- the trunk ------------------------------------------------------------------------------------------------------------------------------------------
+
+(defroutine trunk ()
+  (loop
+    (new-page (message meidomon))
+    (setf line-at 0)
+    (let ((what (choose 9 2 2 0 3 20)))
+      (when (= what 255) (return))
+      (if (= what 0)
+          (when (> chest-size 0)
+            (new-page (message take)) (setf line-at 0)
+            (let ((i (choose 6 chest-size 10 0 3 20)))
+              (when (/= i 255)
+                (if (= team-size 6) (tell (message useless))
+                    (progn
+                      (dotimes (k +record+) (setf (aref team team-size k) (aref chest i k)))
+                      (freshen team-size) (incf team-size) (decf chest-size)
+                      (while (< i chest-size) (dotimes (k +record+) (setf (aref chest i k) (aref chest (+ i 1) k))) (incf i))
+                      (jingle))))))
+          (let ((i (team-page)))
+            (when (/= i 255)
+              (if (or (= team-size 1) (= chest-size 30)) (tell (message at-least-one))
+                  (progn
+                    (dotimes (k +record+) (setf (aref chest chest-size k) (aref team i k)))
+                    (incf chest-size) (decf team-size)
+                    (while (< i team-size) (dotimes (k +record+) (setf (aref team i k) (aref team (+ i 1) k))) (incf i))
+                    (jingle)))))))))
+
+;;; ---- the album, the map, and the menu ---------------------------------------------------------------------------------------------------------------------
+
+(defroutine count-known ((least u8)) (:returns u8)
+  (let ((n u8 0)) (dotimes (i +species+) (when (>= (aref known i) least) (incf n))) n))
+(defroutine album ()
+  (let ((at u8 0))
+    (loop
+      (new-page (message album))
+      (at-screen 0 15) (dotimes (i 20) (put rule))
+      (at-screen 1 16) (say (message seen)) (put-number (count-known 1) 3)
+      (at-screen 10 16) (say (message with-you)) (at-screen 18 16) (put-number (count-known 2) 2)
+      (setf line-at at)
+      (let ((i (choose 7 +species+ 12 0 3 20)))
+        (when (= i 255) (return))
+        (setf at i)
+        (when (> (aref known i) 0) (about i) (fade-in) (wait-a))))))
+(defroutine map-page ()
+  (fade-out) (show-picture (known-as (asset-number 'map)))
+  (dotimes (i 20) (dotimes (k 2) (set-colored-tile i (+ k 16) 32 0)))
+  (at-screen 1 17) (put-row zone-names zone 14)
+  (put-color 8 1 #x7F #x4E) (put-color 8 2 #x18 #x3D) (put-color 8 3 #x43 #x10) (show-palettes)
+  (fade-in)
+  (loop
+    (if (and (= area 0) (logtest frame-count 16)) (put-sprite 0 (- (* px 2) 2) (- (* py 2) 2) here-tile) (hide-sprite 0))
+    (wait-frame)
+    (when (pressed a b start) (return)))
+  (hide-sprites))
+
+(defroutine field-menu ()
+  (beep-on)
+  (setf page #x9C00)
+  (dotimes (y 18) (at-screen 0 y) (put-blank 9))
+  (dotimes (i 40) (let ((at (* i 4))) (when (> (aref oam (+ at 1)) 90) (setf (aref oam at) 0))))
+  (frames 3) (setf rwx 95 rwy 0 line-at 0)
+  (let ((away nil) (what (choose 0 5 5 0 1 9)))
+    (case what
+      (0 (team-menu) (setf away t))
+      (1 (bag-menu) (setf away t))
+      (2 (album) (setf away t))
+      (3 (map-page) (setf away t))
+      (4 (save-game) (setf rwy 144) (jingle) (tell (message saved))))
+    (close-window)
+    (if away (enter-area) (draw-folk))))
+
+;;; ---- once in a game ------------------------------------------------------------------------------------------------------------------------------------------
+
+(defroutine choose-first ()
+  "The first meidomon.  Basil takes the one that beats her."
+  (loop
+    (new-page (message meidomon))
+    (setf line-at 0)
+    (let ((i (choose 11 3 3 0 3 20)))
+      (when (/= i 255)
+        (about (* i 3)) (fade-in)
+        (setf who-else (* i 3))
+        (show-message (message choose))
+        (when (yes-p)
+          (make-maid (* i 3) 5) (take-in)
+          (setf rival (if (= i 2) 0 (+ i 1)))
+          (jingle) (tell (message joins))
+          (setf who-else (* rival 3)) (see who-else 1) (tell (message basil-takes))
+          (return))
+        (close-window)))))
+(defroutine finale ()
+  "The champion's household, one after another."
+  (start-song 6)
+  (dotimes (i team-size)
+    (about (aref team i 0))
+    (at-screen 1 10) (say (message household))
+    (fade-in) (frames 240))
+  (fade-out) (blank-page)
+  (at-screen 5 6) (say (message end)) (at-screen 4 9) (say (message thanks))
+  (fade-in) (frames 200) (wait-a)
+  (heal-all)
+  (setf area 1 px 4 py 4 way 0 rest-area 1 rest-x 4 rest-y 4)
+  (save-game))
