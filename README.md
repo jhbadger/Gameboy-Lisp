@@ -169,3 +169,63 @@ A dungeon game for the Game Boy Color in the manner of *Dungeon Explorer* (1989)
 | `capsule-depths/engine.lisp`, `music.lisp`, `main.lisp` | text, pages and saving, tunes, and the course of the game |
 
 The code and the tables that it needs at every moment leave about 1.2 KB of their 32 KB, and about 125 KB are free in the other banks. While it builds, the game walks through each floor it has dug, and digs again if a key or the stairs cannot be reached.
+
+## Kana's Dream
+
+An adventure for the Game Boy Color in the manner of *Link's Awakening* (1993), with the people of *Hand-Me-Downs*. Kana has fallen asleep over her sewing. She wakes on Counterpane, an island that is also the quilt on top of her, and can only wake up properly when its clock has its five bells back. There are 64 screens of island, six houses to get to the bottom of, and a great many things to wear.
+
+![The title, the wardrobe with a matching set, Old Pon on the beach, a twirl on the heath, the mirror, and the moth in the clock](docs/kanas-dream.png)
+
+`kanas-dream.gbc` is the finished ROM (Game Boy Color only, MBC5, 256 KB, saves with a battery). To build it yourself, start NeoGenera in this folder:
+
+```lisp
+(load "kanas-dream.lisp")
+(gb:write-rom "kanas-dream.gbc")
+```
+
+| Button | What it does |
+|---|---|
+| Arrows | walk, in eight directions |
+| A | talk, read, open, lift, throw; if there is nothing to do, use what is on A |
+| B | use what is on B |
+| START | the wardrobe: A or B puts a thing on that button, or puts clothes on and takes them off; SELECT saves |
+| SELECT | the map, and where to go next |
+
+Six things go on the buttons:
+
+| Thing | What it does |
+|---|---|
+| Needle of Nerve | fights, and cuts bushes; there is a golden one |
+| Parasol of Parrying | held, it stops what flies at you |
+| Boots of Bounding | jump over a pit |
+| Miniskirt of Magic | a twirl throws sparks in all directions and lights lamps, for a little magic |
+| Ribbon of Reach | catches a post and pulls you over, or ties a monster up for a moment |
+| Bobbins of Boom | open cracked walls |
+
+Ten are worn, one of each pair at a time:
+
+| | First | Second |
+|---|---|---|
+| Panties | of Power: lift stones, hit harder | of Plenty: coins count twice |
+| Bra | of Bravery: half the hurt | of Blessings: hearts come back slowly |
+| Feet | Stockings of Speed | Socks of Silence: nobody hears you |
+| Dress | Swimsuit of the Sea: swim | Nightgown of Night: see in the dark, and magic comes back |
+| Hair | Bow of Beauty: more hearts from monsters | Beret of Brilliance: magic for half |
+
+- **It pays to match.** With red panties, bra and stockings, and all her hearts, Kana's needle throws sparks. With the green three, magic comes back twice as fast. Underwear is only ever a small picture in the wardrobe.
+- **Each house** has small keys, a big key, something to wear or use, and somebody large in front of the bell. Each bell is worth a heart. So are four heart patches, and there are eight patches.
+- **Swapping.** Mika has a spool of red thread that Aya needs, and it goes on from there.
+- **If you run out of hearts** you wake at the door you last came through, and keep everything.
+- **Saving** happens at every door and every find, and with SELECT in the wardrobe.
+
+| File | What is in it |
+|---|---|
+| `kanas-dream.lisp` | the main file, which loads the others |
+| `kanas-dream/pen.lisp` | the pen that draws every picture while the game is built, and packs them into banks |
+| `kanas-dream/people.lisp`, `things.lisp`, `pictures.lisp` | Kana, her friends and their faces; the clothes, 16 monsters and the six large ones; the title and the ending |
+| `kanas-dream/places.lisp`, `world.lisp` | the cells of each place, and all the maps, as letters |
+| `kanas-dream/story.lisp` | everything that is said, and when |
+| `kanas-dream/play.lisp` | walking, the six things, monsters, the large ones |
+| `kanas-dream/engine.lisp`, `music.lisp`, `main.lisp` | text and saving, tunes, and going from room to room, the wardrobe and the map |
+
+The code and the tables that it needs at every moment leave about 0.8 KB of their 32 KB, and about 136 KB are free in the other banks. While it builds, somebody walks through all the maps with what Kana would have by then; if anything cannot be reached, or two screens don't fit together, the build stops.
