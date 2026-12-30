@@ -330,3 +330,45 @@ Gift boxes hold one of eight things. The further back you are, the better they g
 | `fast-fashion/engine.lisp`, `main.lisp` | text and saving, and the menus, the wardrobe and the cups |
 
 The code and the tables that it needs at every moment leave about 2.6 KB of their 32 KB, and about 140 KB are free in the other banks.
+
+## Hem & Haw
+
+A comedy for the Game Boy Color in the manner of *Mario & Luigi: Superstar Saga*, with Kana and her sister Mika from *Hand-Me-Downs*. Mika has bought a label maker, and whatever it labels becomes what the label says. Now somebody has stolen it, along with a pudding: a shop dummy that is labeled BARONESS, and means it. The sisters go after her through Lantern Row, the campus, the river, the Kingdom of Odd Socks and a palace, and can't do any of it alone.
+
+![The title, Kana at the fridge, Yui on the campus, a gap for the tape measure, a leg-up against Prof. Vending, and Kana folded into a paper plane](docs/hem-and-haw.png)
+
+`hem-and-haw.gbc` is the finished ROM (Game Boy Color only, MBC5, 2 MB, saves with a battery). To build it yourself, start NeoGenera in this folder:
+
+```lisp
+(load "hem-and-haw.lisp")
+(gb:write-rom "hem-and-haw.gbc")
+```
+
+| Button | What it does |
+|---|---|
+| Arrows | walk |
+| A | Kana: talk, open, hop, cut tape with the needle, fold up and slip through a hole |
+| B | Mika: talk, open, hop, throw the tape measure round a post |
+| SELECT | change who goes first; or who you are, while they are apart |
+| START | the sisters, their clothes, the bag and the duo acts |
+
+- **Every fight is about timing, on both sides.** Each sister does everything with her own button. Press it again as she lands on a foe for a second hop, press it when the needle or the tape glints, and jump over whatever comes back. Landing on a foe that charges hits it.
+- **Seven duo acts** cost yarn. The notes run along a line, some for A and some for B, and each one that you catch in the ring makes the act stronger.
+- **Labels stick to people, too.** With BACKWARDS on, A is B and B is A until it wears off, or until you use some soap.
+- **Apart and together:** gates need two people on two plates, holes only fit a folded Kana, and gaps need Mika's tape measure and somebody to hold the other end.
+- **Hand-me-downs:** there are ten outfits and eight pins. Clothes that Mika has worn in five battles are better on Kana. A matching set makes duo acts cheaper.
+- **A new level** adds to everything, and then you choose one thing for the wheel to add a little more to.
+- **Old Pon's tea** heals and saves. If you lose to a boss, you can try again at once.
+- **Things with the wrong label on** stand about in town. Peel all five, and somebody will be grateful.
+
+| File | What is in it |
+|---|---|
+| `hem-and-haw.lisp` | the main file, which loads the others |
+| `hem-and-haw/pen.lisp` | the pen that draws every picture while the game is built |
+| `hem-and-haw/people.lisp`, `foes.lisp`, `things.lisp` | everybody's figures and faces; 23 foes and 8 bosses; food, clothes, shops, duo acts |
+| `hem-and-haw/places.lisp`, `world.lisp` | what the maps are made of, and 28 maps as letters, with somebody who walks through them all while the game is built |
+| `hem-and-haw/story.lisp`, `pictures.lisp`, `music.lisp` | everything that is said, three large pictures, 16 tunes |
+| `hem-and-haw/engine.lisp`, `rules.lisp` | saving, text, faces and lists; hearts, clothes and levels |
+| `hem-and-haw/walk.lisp`, `battle.lisp`, `menus.lisp`, `main.lisp` | the map and its scripts, the fights, the pages behind START, the title and the end |
+
+This is the first game here in a 2 MB cartridge, with code outside the first 32 KB. Its code and the tables that it needs at every moment take about 39 KB, of which 24 KB lie in banks and are fetched when they are called, and the pictures, maps, words and tunes take about 235 KB more. The first 16 KB are nearly full (419 bytes are left), but the banks still have about 1.8 MB free, for code as well.
