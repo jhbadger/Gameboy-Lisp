@@ -229,3 +229,57 @@ Ten are worn, one of each pair at a time:
 | `kanas-dream/engine.lisp`, `music.lisp`, `main.lisp` | text and saving, tunes, and going from room to room, the wardrobe and the map |
 
 The code and the tables that it needs at every moment leave about 0.8 KB of their 32 KB, and about 136 KB are free in the other banks. While it builds, somebody walks through all the maps with what Kana would have by then; if anything cannot be reached, or two screens don't fit together, the build stops.
+
+## Fast Fashion
+
+A kart race for the Game Boy Color in the manner of *Mario Kart*, with the people of *Hand-Me-Downs*. Kana and seven others race round the campus, the river, Lantern Row and the inside of a capsule machine, for four cups and for buttons, which buy clothes. The road bends, climbs and comes closer line by line, at 30 pictures a second.
+
+![The title, Natsuki on Lantern Row, Aya in the rain, Kana at the arcade, Old Pon on Lantern Row, and Chouchou by the river](docs/fast-fashion.png)
+
+`fast-fashion.gbc` is the finished ROM (Game Boy Color only, MBC5, 256 KB, saves with a battery). To build it yourself, start NeoGenera in this folder:
+
+```lisp
+(load "fast-fashion.lisp")
+(gb:write-rom "fast-fashion.gbc")
+```
+
+| Button | What it does |
+|---|---|
+| A | go |
+| Left, right | steer |
+| B | hop; keep it down round a bend to drift, and let go when it sparks for a push |
+| UP or SELECT | use a gift |
+| DOWN | brake |
+| START | pause; there, SELECT gives up |
+
+Gift boxes hold one of eight things. The further back you are, the better they get:
+
+| Gift | What it does |
+|---|---|
+| Coffee | a push |
+| Button | rolls straight ahead, and spins whoever it meets |
+| Needle | finds the one in front of you |
+| Sock | stays on the road behind you |
+| Umbrella | stops the next thing that hits you |
+| Wash | everybody else shrinks for a while |
+| Ribbon | nothing can stop you for a while |
+| Swap | you and the one in front change places |
+
+- **Ten drivers** differ in how fast they are, how quickly they get there, how well they hold the road and how heavy they are. Old Pon joins after a gold in any of the first three cups, and Ms. Kanzaki after a medal in the Moon Cup.
+- **Sixteen tracks** in four cups, each at a stroll, a jog or a dash. The Moon Cup opens with a medal in each of the others. There is also a single race, and a race against the clock that keeps your records.
+- **A good start:** press A with the third button light, and keep it down. Much too early, and you spin.
+- **Clothes** cost the buttons you pick up on the road. There are eight things to wear and four to wear underneath, and each helps in its own way: the raincoat doesn't mind puddles, the party dress counts buttons twice, the Ribbon Maid starts with coffee.
+- **A matching set** helps with everything on the last lap. Nobody can see it, but you know yourself. It is only ever a line in the wardrobe.
+
+| File | What is in it |
+|---|---|
+| `fast-fashion.lisp` | the main file, which loads the others |
+| `fast-fashion/road.lisp` | the road: what each line of the screen shows, and the interrupt that shows it |
+| `fast-fashion/pen.lisp` | the pen that draws every picture while the game is built, and packs them into banks |
+| `fast-fashion/karts.lisp`, `faces.lisp`, `things.lisp` | who drives, their faces, and what stands or flies on the way |
+| `fast-fashion/places.lisp`, `tracks.lisp` | eight places, and sixteen tracks as lists of bends and slopes |
+| `fast-fashion/story.lisp`, `pictures.lisp`, `music.lisp` | what is said, the title and the end, and the tunes |
+| `fast-fashion/race.lisp` | driving, the five others, gifts |
+| `fast-fashion/engine.lisp`, `main.lisp` | text and saving, and the menus, the wardrobe and the cups |
+
+The code and the tables that it needs at every moment leave about 2.6 KB of their 32 KB, and about 140 KB are free in the other banks.
