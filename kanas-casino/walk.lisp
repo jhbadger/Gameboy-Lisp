@@ -1,0 +1,253 @@
+;;;; walk.lisp -- the rooms, which scroll, the guest who walks in them, and everybody else.  Most of it comes from Hem & Haw.
+
+(in-package :gb-user)
+
+(defconst +areas+ #.(length *maps*))
+(defdata room-data (array u8 #.(length *maps*) 3) (loop for r in *maps* append (list (room-wide r) (room-high r) (song (room-song r)))))
+(defdata room-titles (array u8 #.(length *maps*) 18) (loop for r in *maps* append (padded (room-title r) 18)))
+(defparameter *doors* (loop for r in *maps* for a from 0 append (loop for (x y to) in (room-doors r) collect (if to (list a x y (room-set (first to)) (second to) (third to)) (list a x y 255 0 0)))))
+(defdata doors (array u8 #.(length *doors*) 6) (flat *doors*))
+(defdata cast (array u8 #.(length *cast*) 8) (flat *cast-table*))
+(defram told (array u8 #.(length *cast*)))      ; how often each of them has been spoken to
+(defdata skins u8 (loop for (nil c) in *skins* append (color-bytes (rgb-list c))))
+(defdata hairs u8 (loop for (nil c) in *hairs* append (color-bytes (rgb-list c))))
+(defdata cloths u8 (loop for (nil c) in *cloths* append (color-bytes (rgb-list c))))
+
+;;; ---- the map ----------------------------------------------------------------------------------------------------------------------------------------------
+;;; The guest stands at 64, 64 on the screen, so that ten by nine cells show.  A new row or column is drawn before each step.
+
+(defram cells (array u8 360)) (defram map-wide u8) (defram map-high u8)
+(defram cell-tiles (array u8 64 8)) (defram cell-does (array u8 64))
+(defram w-cast (array u8 8)) (defram w-fig (array u8 8)) ; number 0 is the guest; number in the cast, 255 nobody; which figure of the room
+(defram w-x (array u8 8)) (defram w-y (array u8 8)) (defram w-way (array u8 8)) (defram w-frame (array u8 8)) (defram w-flags (array u8 8 4)) (defram w-time (array u8 8))
+(defram p-x u8) (defram p-y u8) (defram p-left u8) ; the guest in pixels, of which only the last byte matters, and how many are left of a step
+(defroutine cell-of ((x u8) (y u8)) (:returns u8) (:near) (if (or (>= x map-wide) (>= y map-high)) 1 (aref cells (+ (* (u16 y) map-wide) x))))
+(defroutine does-at ((x u8) (y u8)) (:returns u8) (aref cell-does (cell-of x y)))
+(defroutine draw-cell ((x u8) (y u8)) (:near)
+  (let ((c (cell-of x y)) (at (+ #x9800 (* (u16 (logand y 15)) 64) (* (logand x 15) 2))))
+    (:%set-cell at (aref cell-tiles c 0) (aref cell-tiles c 4))
+    (:%set-cell (+ at 1) (aref cell-tiles c 1) (aref cell-tiles c 5))
+    (:%set-cell (+ at 32) (aref cell-tiles c 2) (aref cell-tiles c 6))
+    (:%set-cell (+ at 33) (aref cell-tiles c 3) (aref cell-tiles c 7))))
+(defroutine draw-edge ((dir u8))
+  (let ((x (aref w-x 0)) (y (aref w-y 0)))
+    (case dir
+      (0 (dotimes (i 10) (draw-cell (+ (- x 4) i) (+ y 5)))) (1 (dotimes (i 10) (draw-cell (+ (- x 4) i) (- y 5))))
+      (2 (dotimes (i 9) (draw-cell (- x 5) (+ (- y 4) i)))) (t (dotimes (i 9) (draw-cell (+ x 6) (+ (- y 4) i)))))))
+(defroutine draw-all-cells () (let ((x (aref w-x 0)) (y (aref w-y 0))) (dotimes (j 9) (dotimes (i 10) (draw-cell (+ (- x 4) i) (+ (- y 4) j))))))
+
+;;; ---- figures -------------------------------------------------------------------------------------------------------------------------------------------------
+
+(defroutine near-p ((x u8) (y u8)) (:returns bool) (and (< (u8 (+ (- x (aref w-x 0)) 6)) 14) (< (u8 (+ (- y (aref w-y 0)) 5)) 12)))
+(defroutine gather ()
+  "Let go of those who are far away, and find those who are near."
+  (dotimes (i 8) (when (and (> i 0) (/= (aref w-cast i) 255)) (unless (near-p (aref w-x i) (aref w-y i)) (setf (aref w-cast i) 255))))
+  (dotimes (n #.(length *cast*))
+    (when (and (= (aref cast n 0) area) (near-p (aref cast n 1) (aref cast n 2)))
+      (let ((free u8 0) (here nil))
+        (dotimes (k 7) (let ((i (- 7 k))) (when (= (aref w-cast i) 255) (setf free i)) (when (= (aref w-cast i) n) (setf here t))))
+        (when (and (not here) (/= free 0))
+          (setf (aref w-cast free) n (aref w-fig free) (aref cast n 4) (aref w-x free) (aref cast n 1) (aref w-y free) (aref cast n 2) (aref w-way free) (aref cast n 3) (aref w-frame free) 255 (aref w-time free) 200))))))
+(defroutine show-frames ()
+  "Wait for the next frame; if somebody near has turned or shifted from one leg to the other, bring one new picture."
+  (dotimes (i 8)
+    (when (and (> i 0) (/= (aref w-cast i) 255))
+      (let ((f (+ (* 2 (min (aref w-way i) 2)) (if (logtest (+ (ash frame-count -1) (* i 5)) 32) 1 0))))
+        (when (/= f (aref w-frame i))
+          (let ((a (+ (the-asset '(cast lobby)) area)) (from (+ 48 (* (u16 (aref w-fig i)) 792))))
+            (fetch a (+ from (* (u16 f) 128)) buffer 128)
+            (fetch a (+ from 768 (* f 4)) (+ (:%address w-flags) (* i 4)) 4))
+          (send buffer (+ #x8000 (* (u16 (- i 1)) 128)) 8 1)
+          (setf (aref w-frame i) f)
+          (return-from show-frames)))))
+  (next-frame))
+
+(defram oam-at u8)                              ; the next free place in the table of sprites
+(defcode obj ((x u8) (y u8) (tile u8) (attributes u8))
+  (ld a (mem oam-at)) (cp 160) (ret nc) (ld l a) (ld h #xC0)
+  (ld a (mem y)) (add 16) (ld (hl+) a) (ld a (mem x)) (add 8) (ld (hl+) a) (ld a (mem tile)) (ld (hl+) a) (ld a (mem attributes)) (ld (hl+) a)
+  (ld a l) (ld (mem oam-at) a) (ret))
+(defroutine rest-of-sprites () (while (< oam-at 160) (setf (aref oam oam-at) 0) (incf oam-at 4)))
+(defroutine draw-guest ((x u8) (y u8) (dir u8) (step u8))
+  "Four sprites for the head and its hair, and two behind them for the body."
+  (let ((flip (if (= dir 2) #x20 0)) (tile (* (+ (* 2 (min dir 2)) step) 12)))
+    (dotimes (k 6)
+      (obj (if (= (logtest k 1) (/= flip 0)) x (+ x 8)) (if (< k 2) y (+ y 16)) (+ tile (* k 2)) (logior flip (if (< k 4) 0 1))))))
+(defroutine draw-figure ((i u8)) (:near)
+  (let ((x (- (* (aref w-x i) 16) scroll-x)) (y (- (- (* (aref w-y i) 16) scroll-y) 18)) (flip (if (= (aref w-way i) 2) #x20 0)) (tile (* (- i 1) 8)))
+    (when (and (< (u8 (+ x 16)) 176) (< (u8 (+ y 32)) 176) (/= (aref w-frame i) 255))
+      (dotimes (k 4) (obj (if (= (logtest k 1) (/= flip 0)) x (+ x 8)) (if (< k 2) y (+ y 16)) (+ tile (* k 2)) (logior flip (aref w-flags i k)))))))
+(defroutine draw-figures ()
+  "Those further down are in front."
+  (setf oam-at 0)
+  (dotimes (row 11)                             ; from the lowest row that shows up
+    (let ((y (- (+ (aref w-y 0) 6) row)))
+      (when (= row 6) (draw-guest 64 46 (aref w-way 0) (if (> p-left 8) 1 0)))
+      (dotimes (i 8) (when (and (> i 0) (/= (aref w-cast i) 255) (= (aref w-y i) y)) (draw-figure i)))))
+  (rest-of-sprites))
+(defdata way-dx u8 '(0 0 255 1) :near t) (defdata way-dy u8 '(1 255 0 0) :near t)
+(defroutine tick ()
+  (setf caught 0)
+  (when (> p-left 0) (dotimes (k 2) (decf p-left) (incf p-x (aref way-dx (aref w-way 0))) (incf p-y (aref way-dy (aref w-way 0)))))
+  (dotimes (i 8)                                ; now and then somebody looks round, and back
+    (when (and (> i 0) (/= (aref w-cast i) 255))
+      (decf (aref w-time i))
+      (when (= (aref w-time i) 0)
+        (let ((home (aref cast (aref w-cast i) 3))) (setf (aref w-way i) (if (= (aref w-way i) home) (if (< home 2) (+ 2 (logand (chance-byte) 1)) 0) home) (aref w-time i) (if (= (aref w-way i) home) (+ 120 (logand (chance-byte) 127)) 50))))))
+  (setf scroll-x (- p-x 64) scroll-y (- p-y 64))
+  (draw-figures) (show-frames) (setf pad-pressed caught))
+
+;;; ---- how the guest looks ---------------------------------------------------------------------------------------------------------------------------------------------
+
+(defroutine put-look ((at u16) (from-sprites bool))
+  "The colors of the guest into two palettes in PALETTE-DATA: ink, skin, and hair or cloth, or as the portrait has them."
+  (let ((skin (* (aref look 1) 2)) (hair (* (aref look 3) 2)) (cloth (* (aref look 5) 2)))
+    (dotimes (k 2)
+      (let ((p (+ at (* k 8))) (first u16 0))
+        (setf first (if from-sprites (+ p 4) (+ p 2)))
+        (poke first (aref skins skin)) (poke (+ first 1) (aref skins (+ skin 1)))
+        (poke (+ first 2) (if (= k 0) (aref hairs hair) (aref cloths cloth))) (poke (+ first 3) (if (= k 0) (aref hairs (+ hair 1)) (aref cloths (+ cloth 1))))))))
+(defroutine load-guest ()
+  "The sprites of the guest: six frames of a head, 8 tiles, and a body, 4."
+  (let ((head (+ (the-asset '(head short)) (aref look 2))) (body (+ (the-asset '(body t suit)) (aref look 4) (if (= (aref look 0) 0) 0 8))))
+    (dotimes (f 6)
+      (fetch head (* (u16 f) 128) buffer 128) (fetch body (* (u16 f) 64) (+ buffer 128) 64)
+      (send buffer (+ #x8000 (* (u16 f) 192)) 12 0))))
+(defdata guest-colors u8 (sprite-colors (list *head-palette* *body-palette*)))
+
+;;; ---- coming into a room -----------------------------------------------------------------------------------------------------------------------------------------------
+
+(defram p-song u8)
+(defroutine show-area ()
+  "The room, from the dark."
+  (fade-out) (hide-sprites) (when (/= rwy 144) (window-to 144)) (setf shown-face 252 face-on 0)
+  (setf map-wide (aref room-data area 0) map-high (aref room-data area 1) p-song (aref room-data area 2) p-x (* px 16) p-y (* py 16) (aref w-x 0) px (aref w-y 0) py (aref w-way 0) way p-left 0 scroll-x (- p-x 64) scroll-y (- p-y 64))
+  (let ((a (+ (the-asset '(set lobby)) area)))
+    (copy-from default-colors 0 (:%address palette-data) 8)
+    (fetch a 0 (+ (:%address palette-data) 8) 56)
+    (fetch a 64 (:%address cell-tiles) 512) (fetch a 576 (:%address cell-does) 64)
+    (send-asset a 640 #x9000 128 1) (send-asset a 2688 #x8800 88 1)
+    (fetch (+ (the-asset '(map lobby)) area) 0 (:%address cells) (* (u16 map-wide) map-high))
+    (fetch (+ (the-asset '(cast lobby)) area) 0 (+ (:%address palette-data) 80) 48)
+    (copy-from guest-colors 0 (+ (:%address palette-data) 64) 16) (put-look (+ (:%address palette-data) 64) t))
+  (load-guest)
+  (dotimes (i 8) (setf (aref w-cast i) 255))
+  (gather) (draw-all-cells)
+  (dotimes (i 8) (draw-figures) (show-frames))
+  (start-song p-song) (show-palettes) (fade-in))
+(defdata default-colors u8 (palette-bytes (list *words-colors*)))
+(defroutine keep-place () (setf px (aref w-x 0) py (aref w-y 0) way (aref w-way 0)))
+(defram going-home bool)
+(defroutine through-door () (:returns bool)
+  "Is the guest on a door?  Then the other side of it shows, or the way home."
+  (dotimes (d #.(length *doors*))
+    (when (and (= (aref doors d 0) area) (= (aref doors d 1) (aref w-x 0)) (= (aref doors d 2) (aref w-y 0)))
+      (if (= (aref doors d 3) 255)
+          (progn (open-talk) (blank-rows 1 6) (rule 0) (at-window 2 2) (say (message go-home)) (put 32) (put-sum +money+ 9)
+                 (setf going-home (yes-p 5 4)) (close-talk)
+                 (unless going-home (setf (aref w-way 0) 1) (step-on 1)))
+          (progn (noise #x43 2) (setf area (aref doors d 3) px (aref doors d 4) py (aref doors d 5) way (aref w-way 0)) (save-game) (show-area)))
+      (return-from through-door t)))
+  nil)
+
+;;; ---- what one can do ------------------------------------------------------------------------------------------------------------------------------------------------------
+
+(defroutine somebody-at ((x u8) (y u8)) (:returns u8)
+  (dotimes (i 8) (when (and (> i 0) (/= (aref w-cast i) 255) (= (aref w-x i) x) (= (aref w-y i) y)) (return-from somebody-at i)))
+  0)
+(defroutine step-on ((dir u8)) (draw-edge dir) (setf (aref w-way 0) dir p-left 16) (incf (aref w-x 0) (aref way-dx dir)) (incf (aref w-y 0) (aref way-dy dir)))
+(defroutine advice ()
+  "Kenji's list."
+  (setf line-at 0)
+  (loop
+    (blank-rows 1 6) (rule 0) (setf shown-face 252) (at-window 1 0) (say (message ask-me)) (setf list-of 1)
+    (let ((i (choose 14 5 1 1 18)))
+      (when (= i 255) (return))
+      (say-talk (+ (talk (list 'advice 'blackjack)) i)))))
+(defroutine croquette ()
+  (blank-rows 1 6) (rule 0) (setf shown-face 252) (at-window 2 2) (say (message buy))
+  (when (yes-p 5 4)
+    (if (can-pay 300)
+        (progn (take-from +money+ 300) (jingle) (say-talk (+ (talk 'croquette-1) croquettes)) (when (< croquettes 2) (incf croquettes)) (save-game))
+        (say-talk (talk 'no-croquette)))))
+(defram croquettes u8)
+(defroutine speak-to ((x u8) (y u8)) (:returns bool)
+  (let ((i (somebody-at x y)))
+    (when (= i 0) (return-from speak-to nil))
+    (setf (aref w-way i) (logxor (aref w-way 0) 1) (aref w-time i) 90) (dotimes (k 3) (tick))
+    (let ((n (aref w-cast i)))
+      (say-talk (+ (aref cast n 6) (aref told n)))
+      (incf (aref told n)) (when (= (aref told n) (aref cast n 7)) (setf (aref told n) 0))
+      (case (aref cast n 5)
+        (1 (advice))
+        (2 (close-talk) (keep-place) (mirror nil) (show-area))
+        (3 (croquette))
+        (t))
+      (close-talk))
+    t))
+(defroutine offer ((g u8))
+  "A table or a machine."
+  (setf line-at 0)
+  (loop
+    (open-talk) (blank-rows 1 6) (rule 0) (setf shown-face 252 list-of 0 list-from (message play)) (at-window 1 0) (put 32) (put-row game-titles g 16) (put 32) (at-window 1 5) (put-sum +money+ 12)
+    (let ((i (choose 3 3 3 1 15)))
+      (case i
+        (0 (close-talk) (keep-place) (play-game g) (show-area) (return))
+        (1 (say-talk (+ (talk (list 'advice 'blackjack)) g)))
+        (t (close-talk) (return))))))
+(defroutine press-button ()
+  (let* ((dir (aref w-way 0)) (x (+ (aref w-x 0) (aref way-dx dir))) (y (+ (aref w-y 0) (aref way-dy dir))) (d (does-at x y)))
+    (cond ((speak-to x y))
+          ((= d 4) (speak-to (+ x (aref way-dx dir)) (+ y (aref way-dy dir))))
+          ((= d 5) (fund-page))
+          ((>= d 10) (offer (- d 10))))))
+(defroutine walk ()
+  (let ((dir u8 255))
+    (cond ((held down) (setf dir 0)) ((held up) (setf dir 1)) ((held left) (setf dir 2)) ((held right) (setf dir 3)))
+    (when (/= dir 255)
+      (setf (aref w-way 0) dir)
+      (let* ((x (+ (aref w-x 0) (aref way-dx dir))) (y (+ (aref w-y 0) (aref way-dy dir))) (d (does-at x y)))
+        (when (and (or (= d 0) (= d 2)) (= (somebody-at x y) 0)) (step-on dir) (setf arrived t))))))
+(defram arrived bool)
+
+;;; ---- pages ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+(defroutine line-sum ((y u8) (n u8) (k u8)) (at-window 1 y) (say n) (at-window 11 y) (put-sum k 9))
+(defroutine difference ((k u8) (j u8)) (:returns bool)
+  "The scratch sum becomes the distance between K and J; true if K is the larger."
+  (if (at-least k j) (progn (copy-sum +scratch+ k) (subtract-sum +scratch+ j) t) (progn (copy-sum +scratch+ j) (subtract-sum +scratch+ k) nil)))
+(defroutine evening-page ()
+  (open-page) (headline (message your-evening))
+  (line-sum 3 (message you-came) +came-with+) (line-sum 4 (message you-leave) +money+)
+  (let ((up (difference +money+ +came-with+))) (at-window 1 5) (say (if up (message up) (message down))) (at-window 11 5) (put-sum +scratch+ 9))
+  (rule 7) (line-sum 8 (message best) +best+) (line-sum 9 (message you-bet) +spent+) (line-sum 10 (message you-won) +won+)
+  (rule 12) (at-window 1 13) (say (message games-played)) (at-window 14 13) (put-number rounds 5) (at-window 1 14) (say (message evenings)) (at-window 14 14) (put-number (+ evenings 1) 5))
+(defparameter *paid* '((500 "PENS FOR YUI") (2000 "KANA'S LAB GOGGLES") (5000 "MIKA'S PUDDINGS") (10000 "KENJI'S TEXTBOOK") (20000 "NATSUKI'S SHOES") (50000 "REN'S GOOD KNIFE") (100000 "AYA'S SEWING KIT") (200000 "A TERM FOR KANA") (400000 "A TERM FOR EVERYONE") (900000 "A WHOLE YEAR")))
+(defdata paid-names (array u8 10 20) (loop for (nil n) in *paid* append (padded n 20)))
+(defdata paid-hi u16 (loop for (n) in *paid* collect (floor n 10000))) (defdata paid-lo u16 (loop for (n) in *paid* collect (mod n 10000)))
+(defroutine fund-page ()
+  "What the guest's losses have paid for."
+  (open-page) (headline (message fund))
+  (if (difference +spent+ +won+)
+      (progn (at-window 1 2) (say (message from-you)) (at-window 5 3) (put-sum +scratch+ 12) (at-window 1 5) (say (message paid-for))
+             (dotimes (i 10)
+               (setf (aref sum-hi 7) (aref paid-hi i) (aref sum-lo 7) (aref paid-lo i))
+               (at-window 0 (+ i 7)) (if (at-least +scratch+ 7) (progn (put tick-tile) (put-row paid-names i 20)) (progn (put 32) (dotimes (k 12) (put 46))))))
+      (progn (at-window 1 6) (say (message no-fund)) (at-window 5 8) (put-sum +scratch+ 12) (at-window 1 10) (say (message no-fund-2)) (at-window 1 11) (say (message no-fund-3))))
+  (wait-a) (close-page))
+
+(defroutine broke-p () (:returns bool) (and (= (aref sum-hi +money+) 0) (< (aref sum-lo +money+) 10)))
+(defroutine explore ()
+  "About the casino, until the guest goes home."
+  (setf going-home nil arrived nil) (show-area)
+  (case greeting (1 (tell (talk 'again))) (2 (tell (talk 'payday))) (3 (tell (talk 'welcome))) (t))
+  (setf greeting 0) (save-game)
+  (loop
+    (tick)
+    (when (= p-left 0)
+      (if arrived
+          (progn (setf arrived nil) (gather) (keep-place) (when (= (does-at (aref w-x 0) (aref w-y 0)) 2) (through-door)))
+          (cond ((pressed a) (press-button)) ((pressed start) (evening-page) (wait-a) (close-page))))
+      (when (= p-left 0) (walk)))
+    (when (and (broke-p) (not going-home)) (tell (talk 'broke)) (setf going-home t))
+    (when going-home (return))))
