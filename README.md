@@ -372,3 +372,42 @@ A comedy for the Game Boy Color in the manner of *Mario & Luigi: Superstar Saga*
 | `hem-and-haw/walk.lisp`, `battle.lisp`, `menus.lisp`, `main.lisp` | the map and its scripts, the fights, the pages behind START, the title and the end |
 
 This is the first game here in a 2 MB cartridge, with code outside the first 32 KB. Its code and the tables that it needs at every moment take about 39 KB, of which 24 KB lie in banks and are fetched when they are called, and the pictures, maps, words and tunes take about 235 KB more. The first 16 KB are nearly full (419 bytes are left), but the banks still have about 1.8 MB free, for code as well.
+
+## Hexpired
+
+A comedy to point at for the Game Boy Color, in the manner of *Shadowgate*, *Uninvited* and *Deja Vu*, and with characters of its own. Philomena Botch is thirty-four, has failed the witch's exam eleven times, and her learner's licence runs out at midnight. She needs her cat's paw print, a potion that works and a gold coin, and then she has to pass, with Griselda Vane, who never failed anything, in her way.
+
+![The title, the kitchen, the bakery, and Philomena as half a teapot, as a cow and as a cake](docs/hexpired.png)
+
+`hexpired.gbc` is the finished ROM (Game Boy Color only, MBC5, 1 MB, saves with a battery). To build it yourself, start NeoGenera in this folder:
+
+```lisp
+(load "hexpired.lisp")
+(gb:write-rom "hexpired.gbc")
+```
+
+| Button | What it does |
+|---|---|
+| Arrows | move the hand; down past the picture, or B, to the verbs |
+| A | do it |
+| B | the verbs: LOOK, TAKE, OPEN, USE, TALK, HIT, CAST, GO |
+| SELECT | the hand goes on to the next thing |
+| START | ask the cat what to do, look into the bag, see the endings again |
+
+- **Fourteen endings.** In eleven of them Philomena becomes something else, by her own mistake or by somebody else's wand: a teapot, an outhouse, a chicken, a cow, a ewe, a pair of lace panties, a cake, a doormat, a garden gnome, a toad or a rubber stamp. Each has a picture of it happening, a picture of her new life, and a few words about it.
+- **An ending is not the end.** TRY AGAIN goes back to just before the mistake, and the endings that have been seen are kept, also through a new game.
+- **Three spells:** GLOW, MEND and CHANGE. The book is quite clear about who shouldn't use the third.
+- **No dead ends.** Whatever has been done, the game can still be won, and the clock only moves when Philomena gets somewhere. Every room is saved on the way in.
+- **The cat knows.** Mr. Pemberton always has a hint for the next step.
+
+| File | What is in it |
+|---|---|
+| `hexpired.lisp` | the main file, which loads the others |
+| `hexpired/story.lisp` | sixteen places, what can be done to everything in them, and everything that is said, as one list |
+| `hexpired/works.lisp` | turns the story into tables, and plays it sixty times while the game is built, to see that it can be won from anywhere and that every ending can be reached |
+| `hexpired/pen.lisp`, `art.lisp` | the pen that draws every picture while the game is built and finds its colors; the hat, the cat, and everybody else |
+| `hexpired/rooms.lisp`, `changes.lisp`, `endings.lisp` | the places in all their versions; Philomena half way; and what becomes of her |
+| `hexpired/music.lisp` | nine tunes |
+| `hexpired/engine.lisp`, `main.lisp` | copying, words, lists and sparks; the hand, the verbs, scripts and endings |
+
+The code and the tables that it needs at every moment leave about 7 KB of the first 32 KB, and about 630 KB are free in the other banks.
