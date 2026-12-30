@@ -230,6 +230,53 @@ Ten are worn, one of each pair at a time:
 
 The code and the tables that it needs at every moment leave about 0.8 KB of their 32 KB, and about 136 KB are free in the other banks. While it builds, somebody walks through all the maps with what Kana would have by then; if anything cannot be reached, or two screens don't fit together, the build stops.
 
+## Falling Tide
+
+A farming game for the Game Boy Color in the manner of *Harvest Moon*, set after *Snow Depth at Twinbrook* by Violet G. Smith. Tamsin, Tim and their triplets have moved to the house on Smith Island where Tamsin grew up, to farm, to fish and crab, and to bake. The year has four seasons of 14 days, and on its last day the island votes on whether to stay.
+
+![The title, the field in summer, baking an eight-layer cake, Morwenna at the Crab Feast, a crab pot by the big dock in fall, and the lane in winter](docs/falling-tide.png)
+
+`falling-tide.gbc` is the finished ROM. It runs in any emulator that knows the Game Boy Color, and saves with a battery (MBC5, 256 KB). To build it yourself, start NeoGenera in this folder:
+
+```lisp
+(load "falling-tide.lisp")
+(gb:write-rom "falling-tide.gbc")
+```
+
+| Button | What it does |
+|---|---|
+| Arrows | walk; a tap only turns |
+| A | talk, pick, look, and yes |
+| B | use what is in hand on whatever is ahead |
+| SELECT | the next thing for B: hoe, can, rod, crab pot, and each kind of seed you have |
+| START | the bag, the tide book, the people, and the eight layers |
+
+You choose Tamsin or Tim, and the two of them can trade places now and then. Baking is easier for Tamsin. She is also quicker at the rod.
+
+- **Farm.** Hoe, plant, and water every dry day. There are nine crops, sold in bags of five, and each has its season. Time passes out of doors, about two and a half seconds for ten minutes, and stops indoors.
+- **Watch the tide.** It moves on every day as it does in the Bay. At low tide you can walk out over the flats, to the oyster beds and an old graveyard. Fish bite sooner and crabs come in greater numbers when it is falling.
+- **Crab.** Elwood has two pots to spare. Set them with bait from a dock or a bank, and look again in the morning. Peelers go into the shedding float by the home dock and are soft crabs the next day.
+- **Fish.** Press A at the bite, then hold A to reel, and let go before the line breaks.
+- **Bake.** There are 15 dishes. Press A when the arrow is over the full part, once for each layer. After three of the same dish in a day it sells for half, because they have all already had it.
+- **Sell.** The crate on the big dock pays the next morning. Captain Marsh is there from 12:30 to 15:30 and pays at once, a quarter more for anything baked. The notice board by the store pays double for what somebody wants.
+- **People.** Hold something in the bag, and give it to somebody. Everybody has a favorite. On the island they say things backward when they mean them, so the more they like you, the ruder they get.
+- **The triplets.** Dale is a red-haired boy who measures everything. Bea is shy and has black hair and cat's ears. Morwenna is a calico with her mother's ears the other way around, and she did it, whatever it was. When they are fond enough of you they start to help.
+- **Nine special days**, from the Blessing of the Fleet to the vote. One of them is a storm, and the low end of the field floods unless you have bought a bulkhead.
+- **Eight layers.** The year is counted as a cake is, in eight layers. How many you have decides how the vote goes. You can carry on after it.
+- **Saving** happens when you go to bed.
+
+| File | What is in it |
+|---|---|
+| `falling-tide.lisp` | the main file, which loads the others |
+| `falling-tide/pen.lisp` | the pen that draws every picture while the game is built, and packs them into banks |
+| `falling-tide/people.lisp`, `things.lisp`, `pictures.lisp` | everybody and their faces, with the triplets first; crops, catches, dishes and prices; the title and the ending |
+| `falling-tide/places.lisp` | the island and its six rooms, as letters, and the colors of the seasons |
+| `falling-tide/story.lisp` | everything that is said, and who is where and when |
+| `falling-tide/world.lisp`, `farm.lisp`, `trades.lisp` | walking, the tide and the hours; the field, the pots and the night; fishing, baking, shops and pages |
+| `falling-tide/engine.lisp`, `music.lisp`, `main.lisp` | text and saving, tunes, and the course of the year |
+
+The code and the tables that it needs at every moment leave about 1.1 KB of their 32 KB, and about 136 KB are free in the other banks. The build stops if somebody stands in a wall, a door leads nowhere, or a script is too long.
+
 ## Fast Fashion
 
 A kart race for the Game Boy Color in the manner of *Mario Kart*, with the people of *Hand-Me-Downs*. Kana and seven others race round the campus, the river, Lantern Row and the inside of a capsule machine, for four cups and for buttons, which buy clothes. The road bends, climbs and comes closer line by line, at 30 pictures a second.
