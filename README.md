@@ -411,3 +411,60 @@ A comedy to point at for the Game Boy Color, in the manner of *Shadowgate*, *Uni
 | `hexpired/engine.lisp`, `main.lisp` | copying, words, lists and sparks; the hand, the verbs, scripts and endings |
 
 The code and the tables that it needs at every moment leave about 7 KB of the first 32 KB, and about 630 KB are free in the other banks.
+
+## Kana's Casino
+
+A casino to wander around in, for the Game Boy Color. Kana and her friends from *Hand-Me-Downs: A Pick Your Path* need money for the university, so they have opened one: Kana deals blackjack, Aya has the roulette wheel, Mika shouts at the craps table, Ren deals baccarat, Natsuki spins the money wheel, and Yui keeps a quiet game of cho-han in the back room. You are none of them. You are a guest with ¥10,000, and they would like it, please.
+
+![The title, the mirror, blackjack with Kana, roulette with Aya, craps with Mika, and a machine with twenty lines](docs/kanas-casino.png)
+
+`kanas-casino.gbc` is the finished ROM (Game Boy Color only, MBC5, 1 MB, saves with a battery). To build it yourself, start NeoGenera in this folder:
+
+```lisp
+(load "kanas-casino.lisp")
+(gb:write-rom "kanas-casino.gbc")
+```
+
+| Button | What it does |
+|---|---|
+| Arrows | walk; at a table, move the hand; at a machine, change the bet |
+| A | talk, play, put a chip down, pull, hold a card |
+| B | go back, take a chip off, leave |
+| SELECT | at a table, another size of chip |
+| START | how the evening goes; at a table, roll, spin or deal; at a machine, what it pays, or draw the new cards |
+
+- **The guest.** A man or a woman, with six skin tones, eight haircuts, eight hair colors, and eight outfits in eight colors. Kiki in the cloakroom changes all of it later.
+- **Six tables.** Blackjack with six decks (the dealer stands on 17, blackjack pays 3 to 2, one split, double on any two cards), roulette with one zero, craps with odds, place bets and hard ways, baccarat, the money wheel, and cho-han.
+- **Three one-armed bandits** with three reels, one line and one to five coins.
+- **Three machines with many lines.** Fruit Salad has nine; Old Pon's Capsules and Starfall Online have twenty. They have wild symbols, scatters and free games in which everything pays double or triple, and Old Pon has capsules to open.
+- **Two video poker machines,** Jacks or Better and Deuces Wild.
+- **Kenji at INFO** explains each game, and says what it costs. The board in the lobby shows what your losses have paid for.
+- **Going home.** The door is behind Goro. What you have is kept for the next evening, and if it is under ¥1,000, you come back with the next wages.
+
+Nothing is rigged, and nothing has to be. This is what the house keeps of every yen in the long run. `odds.lisp` works it out exactly while the game is built, and stops the build if a game would favor the guests:
+
+| Game | The house keeps |
+|---|---|
+| Blackjack | roughly half a percent for a perfect player, and a good deal more for the others (known for these rules, not worked out here) |
+| Baccarat: banker, player, tie | 1.06 %, 1.24 %, 14.36 % (the known figures) |
+| Craps: pass, don't pass, field | 1.41 %, 1.36 %, 2.78 % |
+| Craps: the numbers, the hard ways, any craps, any seven | 1.52 to 6.67 %, 9.09 to 11.11 %, 11.11 %, 16.67 % |
+| Cho-han | 2.50 % |
+| Roulette | 2.70 % |
+| Deuces Wild, Jacks or Better | 2.42 %, 2.70 % for a perfect player |
+| Pon's Capsules, Starfall Online, Fruit Salad | 9.01 %, 9.86 %, 10.23 % |
+| Triple Bar, Cherry Pie, Lucky Tanuki | 9.69 %, 11.10 %, 14.25 % |
+| Money wheel | 11.11 to 24.07 % |
+
+| File | What is in it |
+|---|---|
+| `kanas-casino.lisp` | the main file, which loads the others |
+| `kanas-casino/odds.lisp` | what everything pays, and what the house keeps |
+| `kanas-casino/tables.lisp`, `slots.lisp`, `poker.lisp` | the rules of the six tables, the slot machines, and video poker |
+| `kanas-casino/story.lisp` | the people and everything they say |
+| `kanas-casino/places.lisp` | the five rooms as letters, with a check that everything in them can be reached |
+| `kanas-casino/pen.lisp`, `people.lisp`, `art.lisp`, `scenes.lisp` | the pen that draws every picture while the game is built; faces and figures; cards, dice and symbols; the tables and machines |
+| `kanas-casino/music.lisp` | seven tunes |
+| `kanas-casino/engine.lisp`, `walk.lisp`, `main.lisp` | chance, money, words and lists; walking about; the mirror, the title and the evenings |
+
+The first 16 KB have 283 bytes left, but rules and pictures go into other banks by themselves, and about 845 KB are free there.
