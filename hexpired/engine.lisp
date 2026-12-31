@@ -40,7 +40,7 @@
 (defdata ending-names (array u8 #.(length *endings*) 19) (loop for e in *endings* append (padded (second e) 19)))
 (defdata ending-half u8 (loop for e in *endings* collect (if (find (named 'c (first e)) *scenes* :key #'car :test #'same) (scene-number (named 'c (first e))) 255)))
 (defdata ending-scene u8 (loop for e in *endings* collect (scene-number (named 'e (first e)))))
-(defdata ending-words (array u8 #.(length *endings*) 3 3) *ending-texts*)
+(defdata ending-words (array u8 #.(length *endings*) 4 3) *ending-texts*)
 (defun three-lines (text) (let ((lines (wrapped text 19))) (when (> (length lines) 3) (error "~S needs ~D lines" text (length lines))) (loop for i below 3 append (padded (or (nth i lines) "") 19))))
 (defdata carry-names (array u8 #.(+ (length *items*) (length *spells*)) 14) (loop for (nil n) in (append *items* *spells*) append (padded n 14)))
 (defdata carry-words u8 (loop for (nil nil w) in (append *items* *spells*) append (three-lines w)))
