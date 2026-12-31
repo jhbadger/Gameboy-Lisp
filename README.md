@@ -557,3 +557,47 @@ A table can have 40 parts, 16 walls with 100 corners, 4 flippers, 4 magnets and 
 | `pins-and-kneads/engine.lisp`, `main.lisp` | memory, words and lists; the title, the menus and the stars |
 
 The first 16 KB have 561 bytes left, but most rules and all pictures go into other banks by themselves, and about 920 KB are free there. There are about 370 bytes of memory left for variables.
+
+## Woodgrain
+
+Ten small games on one cartridge for the Game Boy Color, each after a game for the Atari 2600 that people still like to play. Old Pon found a machine from 1977 behind the freezer, with a wooden front and ten cartridges without labels. Kana and her friends from *Hand-Me-Downs: A Pick Your Path* and Tamsin and hers from *Snow Depth at Twinbrook* had to guess what was in them.
+
+![The title, the shelf, and the ten games: Zipper Jungle, Biscuit Tanks, Five Floors Up, Lantern Prix, Gingerbread War, Snowed Under, Moths!, Gull Joust, Wool Rush and Button Berserk](docs/woodgrain.png)
+
+`woodgrain.gbc` is the finished ROM (Game Boy Color only, MBC5, 1 MB, saves with a battery). To build it yourself, start NeoGenera in this folder. It takes about half a minute, most of it for fitting the pictures to the palettes:
+
+```lisp
+(load "woodgrain.lisp")
+(gb:write-rom "woodgrain.gbc")
+```
+
+Everything is for one player. Where the old game wanted two or four, the Game Boy plays the others. On the shelf, left and right go through the cartridges, A plays, and SELECT explains the buttons again. START makes a pause in every game, and SELECT in the pause gives up.
+
+| Game | After | Who plays | What to do |
+|---|---|---|---|
+| Zipper Jungle | Pitfall! | Kana | Find 32 treasures in 256 screens in twenty minutes. A jumps, also onto a vine and off it; DOWN lets go of it, or climbs down a ladder, and LEFT or RIGHT steps off at the top. One screen in the cellar is three above. |
+| Biscuit Tanks | Combat | Ren | Five hits win a match against one or two tanks. LEFT and RIGHT turn, UP and DOWN drive, A fires. In some rooms the shots bounce. |
+| Five Floors Up | Kung-Fu Master | Natsuki | Punch (A) and kick (B) through five floors of a department store, past shop dummies, hatters, wind-up bears and five managers, and get Ren out. |
+| Lantern Prix | Pole Position | Aya | A is the pedal, B the brake, UP and DOWN the gears. Qualify, then race against the clock on four courses. |
+| Gingerbread War | Warlords | Tamsin | Four houses in four corners, and a hot currant. The arrows move the tray, A catches and throws. |
+| Snowed Under | H.E.R.O. | Tim | Fly down a mine with a lamp and firecrackers, and bring out whoever is lost, in twenty levels. |
+| Moths! | Space Invaders | Mika | Thirty-two moths are after the jumpers. |
+| Gull Joust | Joust | Kerensa | A flaps, and whoever is higher wins. Then get the egg before it hatches. |
+| Wool Rush | Stampede | Fergus | Rope the sheep in six lanes. Three that get away, and it is over. |
+| Button Berserk | Berzerk | Kenji | Rooms without end, live walls, robots that sweep, and a button that smiles. |
+
+- **Three best scores for each game,** with initials, are kept when the console is off. At first they belong to Kana, Tamsin and their friends. If the best one is yours, the cartridge gets a crown, and ten crowns bring everybody together.
+- **Every game goes on** until the lives or the time are up, and gets harder on the way. Only the jungle has an end: all 32 treasures.
+
+| File | What is in it |
+|---|---|
+| `woodgrain.lisp` | the main file, which loads the others |
+| `woodgrain/games.lisp` | the ten games, the scores to beat, and the short messages |
+| `woodgrain/story.lisp` | everything they say |
+| `woodgrain/pen.lisp`, `people.lisp`, `covers.lisp` | the pen that draws every picture while the game is built; faces and figures; the title and the labels |
+| `woodgrain/art-jungle.lisp` and nine more | the pictures of each game, and its maps |
+| `woodgrain/jungle.lisp` and nine more | the rules of each game |
+| `woodgrain/music.lisp` | eleven tunes |
+| `woodgrain/engine.lisp`, `main.lisp` | what all games share: sprites, scores, lives, lines and saving; the title, the shelf and the results |
+
+The first 16 KB have about 680 bytes left, but rules and pictures go into other banks by themselves, and about 840 KB are free there.

@@ -1,0 +1,36 @@
+;;;; art-wool.lisp -- hills, a meadow, Fergus on his pony with a rope, and four kinds of sheep.
+
+(in-package :gb-user)
+
+(new-canvas 256 144 #x78C0F0) (blend 0 28 #x58A8E8 #xA8D8F8)
+(flet ((round-box (c x y w h) (dotimes (i w) (box c (mod (+ x i) 256) y 1 h))))
+  (loop for (x y w) in '((20 8 26) (92 14 20) (150 6 30) (214 12 22)) do (oval #xF8F8F8 x y (/ w 2) 3) (oval #xF8F8F8 (- x 4) (- y 3) (/ w 4) 3) (oval #xF8F8F8 (+ x 5) (- y 2) (/ w 5) 2))
+  (dotimes (x 256) (let ((h (floor (+ 10 (* 5 (sin (/ (* 2 pi x) 128))) (* 3 (sin (/ (* 2 pi x) 51.2))))))) (box #x7898B8 x (- 40 h) 1 h)))
+  (dotimes (x 256) (let ((h (floor (+ 6 (* 3 (sin (+ 1 (/ (* 2 pi x) 64)))))))) (box #x509058 x (- 40 h) 1 h)))
+  (box #x80C050 0 40 256 104) (box #x589838 0 40 256 1)
+  (loop for x from 0 below 256 by 32 do (box #xF8F0D8 x 34 3 9) (box #x886848 (+ x 2) 34 1 9)) (loop for y in '(36 40) do (box #xF8F0D8 0 y 256 1) (box #x886848 0 (1+ y) 256 1))
+  (loop for y from 48 below 128 by 14 for k from 0 do (loop for x from (mod (* k 21) 64) below 256 by 64 do (round-box #x98D060 x y 18 3) (round-box #x68A840 (+ x 36) (+ y 7) 14 2) (loop for (dx dy) in '((30 4) (32 3) (34 4)) do (round-box #x589838 (+ x dx) (+ y dy) 1 3))))
+  (setq *seed* 21) (dotimes (i 26) (let ((x (* 8 (chance 32))) (y (+ 48 (* 8 (chance 9))))) (box *w* (+ x 3) (+ y 2) 2 2) (ink-dot (+ x 3) (+ y 2) #xF8D040))))
+(make-scene 'wool (copy-seq *canvas*) nil :wide 256)
+
+(defun pony (step)
+  (flet ((leg (x fx) (line #x704020 x 24 fx 30 2)))
+    (case step (0 (leg 6 1) (leg 8 5) (leg 18 23) (leg 19 27)) (1 (leg 6 7) (leg 8 9) (leg 18 17) (leg 19 20)) (t (leg 6 10) (leg 8 3) (leg 18 14) (leg 19 24))))
+  (oval #xB87038 12 21 10 4.6) (poly #xB87038 16 19 21 10 27 11 23 23) (poly #xB87038 21 9 27 9 31 14 30 17 27 17 22 14) (poly #xB87038 21 5 24 9 20 10) (box #xF8F0D8 26 11 2 4)
+  (poly #x482818 15 18 18 9 21 7 23 9 19 13 18 19) (poly #x482818 0 27 1 18 5 17 5 20 3 27) (inked) (box *ink* 24 11 1 2) (box *ink* 29 15 1 1)
+  (person 'fergus 11 16 :body 5 :r 5 :legs '((3 6) (2 7)) :arms (if (eql step 3) '((4 2) (8 -1)) '((5 2) (6 3)))))
+(dotimes (i 4) (figure (list 'wool-pony i) 32 32 (pony i)))
+(figure 'wool-pony-trips 32 32 (pony 2) (loop for (x y) in '((28 6) (30 9) (25 4)) do (box #xF8D040 x y 2 2)))
+(loop for (wool dark face horn) in '((#xF8F8F8 #xC0C8D8 #x483848 nil) (#xD8A060 #xA87038 #x483848 nil) (#xF8F8F8 #xC0C8D8 #xD0A078 t) (#x585068 #x383048 #xD0A078 nil)) for kind from 0
+      do (dotimes (i 2)
+           (figure (list 'wool-sheep kind i) 16 16
+             (loop for (x fx) in (if (= i 0) '((4 2) (6 7) (10 9) (11 13)) '((4 5) (6 3) (10 12) (11 9))) do (line *ink* x 11 fx 15))
+             (loop for (x y r) in '((4 8 3.6) (7 6 3.8) (10 8 3.6) (7 9 3.8)) do (oval *ink* x y (+ r 0.9))) (loop for (x y r) in '((4 8 3.6) (7 6 3.8) (10 8 3.6) (7 9 3.8)) do (oval wool x y r)) (loop for (x y) in '((4 9) (7 7) (9 10) (6 11)) do (box dark x y 2 1))
+             (oval *ink* 13 6 3 2.8) (oval face 13 6 2 1.8) (ink-dot 13 5 *w*) (when horn (path #xF8D040 2 10 3 9 5 11 6)))))
+(figure 'wool-rope 8 16 (box #x704020 0 7 8 3) (box #xF8E0A0 0 8 8 1) (box #xF8E0A0 1 7 3 1))
+(figure 'wool-loop 16 16 (oval #x704020 7.5 8 7.6 4.6) (oval #xF8E0A0 7.5 8 6.6 3.6) (let ((*w* nil)) (loop for y from 5 to 11 do (loop for x from 1 to 14 do (when (<= (+ (expt (/ (- x 7.5) 5) 2) (expt (/ (- y 8) 2.2) 2)) 1) (ink-dot x y nil))))))
+(figure 'wool-rock 16 16 (poly *ink* 0 15 2 7 8 4 13 7 15 15) (poly #x98A0B0 1 14 3 8 8 5 12 8 14 14) (poly #xD0D8E0 3 9 8 5 9 8 5 11))
+(make-sheet 'wool)
+(defun cover-wool ()
+  (destructuring-bind (nil c w h) (assoc 'wool *looks-of-scenes* :test #'same) (put-canvas c w h -20 0))
+  (put-figure '(wool-pony 3) 8 38) (dotimes (i 5) (put-figure 'wool-rope (+ 40 (* i 8)) 45)) (put-figure 'wool-loop 78 45) (put-figure '(wool-sheep 0 0) 78 45) (put-figure '(wool-sheep 1 1) 108 30) (put-figure '(wool-sheep 2 0) 60 22) (put-figure '(wool-sheep 3 1) 134 38) (put-figure 'wool-rock 128 14))
