@@ -1,0 +1,66 @@
+;;;; story.lisp -- everything that is said.  All of it is new; nothing is quoted from the two stories.
+
+(in-package :gb-user)
+
+(defparameter *speakers* (loop for (name label) in *friends* collect (list name (cond ((same name 'pell) "MRS. PELL") ((same name 'sartori) "DR. SARTORI") (t label)))))
+(defun wrap (text wide lines)
+  "TEXT as pages of LINES lines, with line feeds between lines and form feeds between pages."
+  (let ((rows nil) (row ""))
+    (dolist (w (words-of text))
+      (when (> (length w) wide) (error "~S is too long for a line" w))
+      (if (and (plusp (length row)) (> (+ (length row) 1 (length w)) wide)) (progn (push row rows) (setq row w)) (setq row (if (zerop (length row)) w (concatenate 'string row " " w)))))
+    (push row rows)
+    (loop for r in (reverse rows) for i from 0 append (append (when (> i 0) (list (if (= (mod i lines) 0) 12 10))) (map 'list #'char-code r)))))
+
+(defparameter *said*
+  '((beginning
+     (pon calm "Evening. I bought a pinball machine. It came in a bag.")
+     (kana shock "In a BAG?")
+     (pon calm "Four thousand parts and no picture on the box. I thought of you, because you sew.")
+     (tamsin glad "And of me, because I've got flour on the table anyway. Hello, sugar. I'm Tamsin.")
+     (kana glad "Kana! So half of us have pins, and half of us knead.")
+     (tamsin stern "I'm going to pretend you didn't say that.")
+     (tim calm "I've measured the bag. There's enough for eight tables. And then some.")
+     (kenji glad "And then WE can build some. Any table you like! There's a workshop at the back!")
+     (pon calm "Play first, or build first. It's all one to the ball."))
+    (how-play
+     (kenji glad "LEFT is the left flipper, and A is the right one. That's the whole game. The rest is luck and physics.")
+     (kenji calm "Hold A to pull the launcher, and let go. B gives the table a nudge. Three nudges in a hurry, and it goes TILT.")
+     (tim calm "A lamp or a cushion stays lit. When everything on a wire is lit, the wire does something nice.")
+     (tamsin glad "And bump into us! Hit me eight times, and that's eight layers. That's a whole new ball.")
+     (kana calm "I'll change what a point is worth. Mika throws in another ball. Ren catches one for you. Everybody does something.")
+     (morwenna smug "I swap the buttons. Then it's all worth three times as much. So it's FAIR."))
+    (how-build
+     (kenji glad "In the workshop there's a bin at the right. SELECT hops between the bin and the table, and the arrows walk.")
+     (kenji calm "With the hand, A picks up a part or a wall, and A puts it down. B throws away what you're holding.")
+     (kana glad "Walls are only cloth! The ARROW pulls a corner. The HAMMER adds one. The SCISSORS snip one off. The BRUSH changes the color.")
+     (tim calm "With WIRES you put lamps, cushions and cakes on a wire, A to D. When all of a wire is lit, it pays. START has a page to say what.")
+     (sartori stern "And under THE WORLD you may change GRAVITY. I didn't approve this. I have tried it eleven times.")
+     (kenji glad "START, then TRY IT. When it's awful, go back and move one thing. That's all that building is.")
+     (pon calm "A man called Budge made a set like this in 1983. I still have the disk. This is me taking my hat off. I never do that."))
+    (star-1 (kana glad "A star! It's got five points and I've counted them all.") )
+    (star-2 (tamsin glad "Would you look at that. Put it on top of the cake. No, HIGHER."))
+    (star-3 (tim glad "I've drawn a graph. It only goes up. That's you."))
+    (star-4 (mika laugh "I was cheering! Could you hear me? I was right by your ear!"))
+    (star-5 (kerensa glad "That's my kind of high note!"))
+    (star-6 (fergus laugh "Grand! I'd carry you round the room, only the ceiling's low."))
+    (star-7 (yui glad "One left. I'm not looking. I'm looking a little bit."))
+    (ending
+     (pon calm "That's all eight. I didn't think there were eight in the bag.")
+     (kana glad "We made ONE machine out of everybody!")
+     (tamsin glad "Eight layers. It stands up by itself. I'd be proud to have that in the window.")
+     (bea calm "I came out. Did you see? I'm out.")
+     (dale glad "It's two meters and four centimeters! I measured it! Dad measured it too!")
+     (morwenna smug "I took one screw out. You'll never find which.")
+     (aya smug "Then it's finished, babe. It isn't a real one until there's a screw left over.")
+     (pon calm "There's a whole workshop still in the back. The next table is yours. I'll put the light on."))))
+
+(defun speech (who mood words)
+  (unless (find-if (lambda (f) (and (same (caar f) who) (same (cadar f) mood))) *faces*) (error "~S can't look ~S" who mood))
+  (append (list 1 (face-number who mood)) (wrap words 13 5) (list 0)))
+(defparameter *talks* nil) (defparameter *first-talk* (length *assets*))
+(defun add-talk (name lines)
+  (let ((bytes (append (loop for (who mood words) in lines append (speech who mood words)) (list 0)))) (when (> (length bytes) 1500) (error "~S is ~D bytes" name (length bytes))) (push name *talks*) (asset (list 'talk name) bytes)))
+(defun talk-number (name) (or (position name (reverse *talks*) :test #'equal) (error "There is no talk ~S" name)))
+(loop for (name host words) in *tables* for i from 0 do (add-talk (list 'table i) (list (list host (if (same host 'sartori) 'stern 'calm) words)))) ; the first are the tables
+(loop for (name . lines) in *said* do (add-talk name lines))
