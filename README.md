@@ -468,3 +468,47 @@ Nothing is rigged, and nothing has to be. This is what the house keeps of every 
 | `kanas-casino/engine.lisp`, `walk.lisp`, `main.lisp` | chance, money, words and lists; walking about; the mirror, the title and the evenings |
 
 The first 16 KB have 283 bytes left, but rules and pictures go into other banks by themselves, and about 845 KB are free there.
+
+## Pins & Kneads
+
+A pinball game and a pinball construction set for the Game Boy Color, after Bill Budge's *Pinball Construction Set* of 1983. Old Pon has bought a pinball machine that came in a bag, so Kana and her friends from *Hand-Me-Downs: A Pick Your Path* and Tamsin and hers from *Snow Depth at Twinbrook* put it together. Half of them have pins, half of them knead. There are eight finished tables, and a workshop to take them apart in or to build your own.
+
+![The title, the tables Starfall and The Triplets, a wall being pulled, Dr. Sartori being moved, and the looks of a table](docs/pins-and-kneads.png)
+
+`pins-and-kneads.gbc` is the finished ROM (Game Boy Color only, MBC5, 1 MB, saves with a battery). To build it yourself, start NeoGenera in this folder:
+
+```lisp
+(load "pins-and-kneads.lisp")
+(gb:write-rom "pins-and-kneads.gbc")
+```
+
+| Button | At a table | In the workshop |
+|---|---|---|
+| Left, A | the left and the right flipper | move the hand; pick up, put down, use a tool |
+| A, held | pulls the launcher | |
+| B | nudges the table; three nudges in a hurry are a tilt | throws away what the hand holds, or goes to the bin |
+| SELECT | | hops between the table and the bin |
+| START | pause | try it, the world, looks, wires, name, undo, save, clear, leave |
+
+- **Eight tables:** Button Box, Eight Layers, Lantern Row, Snow Depth, Starfall, The Triplets, Shop Window and Heartbeat. Each has a host, three best scores with initials, and a score that earns a star. All eight stars bring everybody together.
+- **Eighteen friends are bumpers,** and each does something else after enough hits. Kana raises what every point is worth, Mika throws in a ball, Ren saves one, Tamsin bakes eight layers and then you get an extra ball, Dr. Sartori gives a second wind, Fergus throws the ball up the table. Of the triplets, Dale adds to the bonus, Bea hides, and Morwenna swaps the flipper buttons while everything counts three times.
+- **The parts bin** has 26 more parts: flippers, bumpers, kickers, targets, drop targets, lamps, spinners, gates, fans, magnets, chutes, catchers for multi-ball, capsules and so on.
+- **Walls are shapes with corners,** as in the original. The arrow pulls a corner, the hammer adds one, the scissors snip one off, and the brush changes the color. The ball rolls along whatever comes out.
+- **Wires.** Lamps and targets go on one of four wires, and when all of a wire is lit, it does one of eight things.
+- **The world** has gravity, speed, bounce and kick from 1 to 8. The looks have eight color schemes, floors, pictures and six tunes.
+- **A shelf for eight tables of your own.** They can begin empty, with the basics, or as a copy of a ready table.
+
+A table can have 40 parts, 16 walls with 100 corners, 4 flippers, 4 magnets and 6 different friends.
+
+| File | What is in it |
+|---|---|
+| `pins-and-kneads.lisp` | the main file, which loads the others |
+| `pins-and-kneads/tables.lisp` | the eight tables, as lists of walls and parts |
+| `pins-and-kneads/story.lisp` | everything they say |
+| `pins-and-kneads/pen.lisp`, `people.lisp`, `parts.lisp`, `scenes.lisp` | the pen that draws every picture while the game is built; faces; parts, tools and floors; the title and the other scenes |
+| `pins-and-kneads/music.lisp` | eight tunes and the noises |
+| `pins-and-kneads/walls.lisp`, `ball.lisp`, `play.lisp` | walls as tiles; how the ball moves; the parts, the friends and the score |
+| `pins-and-kneads/workshop.lisp` | the bin, the tools, and the shelf |
+| `pins-and-kneads/engine.lisp`, `main.lisp` | memory, words and lists; the title, the menus and the stars |
+
+The first 16 KB have 561 bytes left, but most rules and all pictures go into other banks by themselves, and about 920 KB are free there. There are about 370 bytes of memory left for variables.
