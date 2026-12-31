@@ -468,3 +468,48 @@ Nothing is rigged, and nothing has to be. This is what the house keeps of every 
 | `kanas-casino/engine.lisp`, `walk.lisp`, `main.lisp` | chance, money, words and lists; walking about; the mirror, the title and the evenings |
 
 The first 16 KB have 283 bytes left, but rules and pictures go into other banks by themselves, and about 845 KB are free there.
+
+## Penny Pennant
+
+Baseball for the Game Boy Color, inspired by *Baseball Stars* on the NES. Penny has bought a ball club for one penny, and it was a fair price. Win games, take the ticket money, train your players and hire better ones, and win the pennant. Or skip all that and play a single game between any two of eight clubs.
+
+![The title, the club's office, Tamsin at bat, the robots against the grandmothers, a home run, and a throw to third](docs/penny-pennant.png)
+
+`penny-pennant.gbc` is the finished ROM (Game Boy Color only, MBC5, 256 KB, saves with a battery). To build it yourself, start NeoGenera in this folder:
+
+```lisp
+(load "penny-pennant.lisp")
+(gb:write-rom "penny-pennant.gbc")
+```
+
+| | At bat | On the mound | On the bases | In the field |
+|---|---|---|---|---|
+| Arrows | move in the box; up or down with A for a fly or a grounder | move; left or right while the ball flies for a curve | which runner is meant | run |
+| A | swing | pitch; with down a fast one, with up a slow one | everybody runs on; with an arrow, only the runner for that base | jump or dive; with the ball, throw to the best base, or to the one of the arrow |
+| B | hold to bunt | | everybody goes back; with an arrow, only one | |
+| SELECT | steal | | | |
+| START | pinch hitter, or leave | another pitcher, or leave | | |
+
+In the field, right is first base, up second, left third, and down home.
+
+- **Eight clubs.** Yours, the Hemliners (Kana and friends from *Hand-Me-Downs*), the Tides (Tamsin and friends from *Snow Depth at Twinbrook*), Nine Lives (cats), the Grans, the Tin Cans (robots), the Night Shift (monsters), and the Old Glories, who have been champions since anyone remembers. Each has something it is good at, and something it is not.
+- **Six numbers for everybody.** Contact, power, running, defense, luck and prestige; for pitchers, speed, curve, control and stamina in place of the first four. Prestige sells tickets. Pitchers tire during a game and need rest after it, so you have four.
+- **A season** of 7, 14 or 28 games. The first two of the table play for the pennant, best of three. The other clubs go easy on a new one, and are a little better each season.
+- **The office.** Training, free agents, the batting order, the table, and everybody's statistics.
+- **Options.** Three, six or nine innings, and fielders who run to the ball by themselves or don't. A lead of ten runs can end a game early.
+- **Going home** in the middle of a game is allowed. It goes on from the start of that half inning.
+
+There is a designated hitter, so pitchers don't bat. There are no balks, and no infield fly rule.
+
+| File | What is in it |
+|---|---|
+| `penny-pennant.lisp` | the main file, which loads the others |
+| `penny-pennant/teams.lisp` | the clubs, 132 players and their numbers |
+| `penny-pennant/duel.lisp` | the pitcher against the batter, and how the computer plays both |
+| `penny-pennant/play.lisp` | a ball in play: nine fielders, the runners, and the throws |
+| `penny-pennant/game.lisp`, `league.lisp` | innings and substitutions; the season, the money and the office |
+| `penny-pennant/pen.lisp`, `figures.lisp`, `faces.lisp`, `grounds.lisp` | the pen that draws every picture while the game is built; the players; the faces; the park and the plate |
+| `penny-pennant/music.lisp` | six tunes, one of them *Take Me Out to the Ball Game* (1908) |
+| `penny-pennant/engine.lisp`, `state.lisp`, `main.lisp`, `words.lisp` | words, menus and chance; what is remembered; the title, options and help; the table of all texts |
+
+The first 16 KB have 453 bytes left, but rules and pictures go into other banks by themselves, and about 139 KB are free there.
