@@ -271,36 +271,50 @@
     (mirror "\"A spell that meets a mirror goes home. Miss Vane keeps a small one upstairs. DON'T open the drawers.\"") (fed-troll "\"Give the troll that bun.\"") (open "\"The gargoyle lets NOBODY in. Tell it so.\"") (ticket "\"Never wait in that room. Number 4 won't need his ticket.\"") (served "\"Talk to the clerk. You have everything. I'm as surprised as you are.\"")
     (rival "\"Go in and talk to the Examiner. Stand up straight.\"") (cosy "\"USE THE MIRROR! ON GRISELDA! NOW!\"") (nil "\"You could leave her like that. Or you could MEND her. I know which one I'd put on your report.\"")))
 
-;; name, title, the picture half way, what is said over it, and then over the last one
+;; name, title, what is said over the picture half way, and then three things over the last one
 (defparameter *endings*
   '((teapot "A NICE POT OF TEA" "It's very good tea. It goes right down to your toes, which are porcelain. \"Two sugars?\" says Griselda."
-     "Philomena is a teapot now. She's short, she's stout, and people have stopped saying it behind her back." "She comes out for guests, and she's always full of something warm. \"Best thing you ever poured yourself into,\" says Griselda.")
+     "Philomena is a teapot now. She's short, she's stout, and people have stopped saying it behind her back." "She comes out for guests, and she's always full of something warm. \"Best thing you ever poured yourself into,\" says Griselda."
+     "Now and then somebody lifts her lid and looks in. \"Nothing up there,\" says Griselda. It's what her teachers always said, but now it only means that she wants filling.")
     (outhouse "ROOM FOR ONE" "Your feet are planks! Your back is planks! There's a DRAFT! \"Oh dear,\" says Barnaby. \"You did it just the way I did.\""
-     "Philomena is an outhouse now, right beside Barnaby. They have so much in common, such as a view and a smell." "She has never had so many visitors. Nobody stays long, but they all leave happier than they came.")
+     "Philomena is an outhouse now, right beside Barnaby. They have so much in common, such as a view and a smell." "She has never had so many visitors. Nobody stays long, but they all leave happier than they came."
+     "Barnaby has proposed. They can't hold hands, so they lean. They've put their names down for a little shed, and they hope that it takes after her side.")
     (chicken "THE NEW GIRL" "You SAID no feathers! It tickles! It itches! It BUKS! Your last thought in English is \"I should have used a spoon.\""
-     "Philomena is a chicken now. Doris says that her hat's too much, and Maureen says it isn't enough." "But she's up before the sun for the first time in her life, and on Tuesday she laid an egg. It was her first success, and she told EVERYBODY.")
+     "Philomena is a chicken now. Doris says that her hat's too much, and Maureen says it isn't enough." "But she's up before the sun for the first time in her life, and on Tuesday she laid an egg. It was her first success, and she told EVERYBODY."
+     "There's a rooster on the next farm who crows her name every morning. He gets it wrong, but nobody has ever got up so early for her before.")
     (cow "THE OTHER CANDIDATE" "The spell goes through the cow, turns round, and comes back with horns. Something heavy lands on your... no, that's YOU."
-     "Philomena is a cow now. She has four stomachs and no worries, and somebody comes twice a day with a pail and a kind word." "Buttercup got the hat, the broom and the brains. She passed the exam at the first try. The village says that she's a great improvement.")
+     "Philomena is a cow now. She has four stomachs and no worries, and somebody comes twice a day with a pail and a kind word." "Buttercup got the hat, the broom and the brains. She passed the exam at the first try. The village says that she's a great improvement."
+     "She has met a bull called Kevin. He's a big, quiet fellow with a ring already, and that saves time. She's never been so sure about anybody, and she has thought it over in all four stomachs.")
     (ewe "AFTER EWE" "\"Ewe it is,\" says the gargoyle. You open your mouth to explain what a pun is. \"BAA,\" you say, and it proves his point."
-     "Philomena is a ewe now. Her hair has finally found its purpose. In May she became two cardigans and a sock." "People count her at night to fall asleep. It works at once. She always knew that she had that effect.")
+     "Philomena is a ewe now. Her hair has finally found its purpose. In May she became two cardigans and a sock." "People count her at night to fall asleep. It works at once. She always knew that she had that effect."
+     "She has also met a handsome ram with lovely curls. They're expecting very cute lambs in spring. Two of them already kick crooked, so they'll take after their mother.")
     (panties "THE TOP DRAWER" "You shrink! You're pink! You've got TRIM! Your robe falls down, and there's nobody in it. The rest of you is very, very delicate."
-     "Philomena is a pair of lace panties now, the best in the drawer. For the first time in her life, she's described as \"fine\"." "She's washed by hand and dried in the sun, and she only goes out on special occasions, which is more than she did before. There's a bow.")
+     "Philomena is a pair of lace panties now, the best in the drawer. For the first time in her life, she's described as \"fine\"." "She's washed by hand and dried in the sun, and she only goes out on special occasions, which is more than she did before. There's a bow."
+     "She and Griselda were never close before. Now she's often as close to her as anybody can be. They still don't talk, but it's the longest that Philomena has ever hung on to a job.")
     (cake "A PIECE OF HER" "WHOOSH goes the candle. It's a good wish. It's going to your head, in layers. You're getting very sweet, and rather wide."
-     "Philomena is a cake now, and everybody wants a piece of her. She ought to have said how." "She's three days old and at half price. Mrs. Crumb won't let anybody cut her. \"She's got such a nice face,\" she says. \"For a sponge.\"")
+     "Philomena is a cake now, and everybody wants a piece of her. She ought to have said how." "She's three days old and at half price. Mrs. Crumb won't let anybody cut her. \"She's got such a nice face,\" she says. \"For a sponge.\""
+     "The gingerbread man in the window has asked her out. He's a bit stiff, and he snaps, but he says that she's the sweetest thing he's ever met, and he has met the jam.")
     (mat "WELCOME" "You're getting flatter. And wider. And your chin says WELCO. Griselda waits politely for the ME."
-     "Philomena is a doormat now. People always did walk all over her, but now they wipe their feet as well." "She knows everybody in the village by their boots. And whenever Griselda goes out in the rain, the mat moves. Just an inch.")
+     "Philomena is a doormat now. People always did walk all over her, but now they wipe their feet as well." "She knows everybody in the village by their boots. And whenever Griselda goes out in the rain, the mat moves. Just an inch."
+     "The boot scraper next to her is a widower, and very well mannered. They've agreed to grow old together. She's fraying already, and he says that it suits her.")
     (gnome "SMALL WORLD" "Your chin itches, and then it REALLY itches. That's a beard. The ground is so much closer than it was!"
-     "Philomena is a garden gnome now. She stands by the pond, and she fishes. She has never caught a thing, and nobody minds." "At night, when no one looks, the two of them play cards. He cheats. She's never been so relaxed. She couldn't bend if she tried.")
+     "Philomena is a garden gnome now. She stands by the pond, and she fishes. She has never caught a thing, and nobody minds." "At night, when no one looks, the two of them play cards. He cheats. She's never been so relaxed. She couldn't bend if she tried."
+     "The other gnome has finally told her his name. It's Norman. He carved hers on the big toadstool, with a heart round it, and spelled it with an F. She says that it's perfect.")
     (toad "HAPPILY EVER WARTY" "SMACK. You wait for the prince. The toad waits, too. \"Ah,\" he says. \"I should have said that it works the OTHER way round.\""
-     "Philomena is a toad now, and a Duchess. It's a small estate, but it has a roof, and it has spots." "He tells her every evening that she's the prettiest thing in the whole wood. Then they eat a moth from both ends.")
+     "Philomena is a toad now, and a Duchess. It's a small estate, but it has a roof, and it has spots." "He tells her every evening that she's the prettiest thing in the whole wood. Then they eat a moth from both ends."
+     "They're expecting, too. About four thousand. He wants to name them all after his uncles, and she's up to Humphrey the Ninetieth. The pond has asked for a word with them.")
     (stamp "MAKING HER MARK" "The spell hits you in the hat. You go stiff, and wooden, and a bit inky below. \"Oh, GOOD,\" says Dame Quillfeather. \"We were out of those.\""
-     "Philomena is a rubber stamp now. She only says one word, but nobody has ever dared to argue with it." "She sees every exam in the country, from quite close up. After all these years, she has made an impression at last.")
-    (waiting "NOW SERVING 32" nil "You sit down, just for a minute. The chair's so soft. The clock says two to twelve. The clock says it for a very long time."
-     "Philomena is number 9,412 now. They've reached 32. She has lost some weight, and all of the rest." "She's made friends, though. They're good listeners. They're nothing BUT listeners. And her posture has never been better.")
-    (licensed "LICENSED!" nil "\"PASS,\" says Dame Quillfeather, at one minute to twelve. She has to look up how to spell it."
-     "Philomena Botch is a witch, with a licence, a cat and a job in Little Mumbling. The village has bought a second fire engine." "She has a very fine tea cosy, too. It keeps the pot hot, mostly by seething. Now and then Mr. Pemberton says: \"You COULD mend her, you know.\"")
-    (best "HEXTRAORDINARY" nil "You say MEND, and you mean it. The pompon is the last thing to go. Griselda stands there with her mouth open. \"You put me BACK?\""
-     "\"PASS,\" says Dame Quillfeather, \"with honors. Any fool can turn a woman into a cosy. It takes a witch to turn a cosy into a woman.\"" "Little Mumbling has two witches now. One of them's good at it. The other one is good. They have tea on Tuesdays, from a pot that's just a pot. They always check.")))
+     "Philomena is a rubber stamp now. She only says one word, but nobody has ever dared to argue with it." "She sees every exam in the country, from quite close up. After all these years, she has made an impression at last."
+     "She's grown rather fond of the ink pad. They meet forty times a day, and it leaves a mark on her every time. Dame Quillfeather says she's the most reliable witch she has ever had in her hand.")
+    (waiting "NOW SERVING 32" "You sit down, just for a minute. The chair's so soft. The clock says two to twelve. The clock says it for a very long time."
+     "Philomena is number 9,412 now. They've reached 32. She has lost some weight, and all of the rest." "She's made friends, though. They're good listeners. They're nothing BUT listeners. And her posture has never been better."
+     "The gentleman on her left has been holding her hand since March. It may be stuck. It's the longest that anybody has ever stayed, and he has such good bones.")
+    (licensed "LICENSED!" "\"PASS,\" says Dame Quillfeather, at one minute to twelve. She has to look up how to spell it."
+     "Philomena Botch is a witch, with a licence, a cat and a job in Little Mumbling. The village has bought a second fire engine." "She has a very fine tea cosy, too. It keeps the pot hot, mostly by seething. Now and then Mr. Pemberton says: \"You COULD mend her, you know.\""
+     "And she's a VERY good tea cosy. Philomena's teapot has never been cosier. Griselda always had to be the best at everything, and it would be a shame to stop her now.")
+    (best "HEXTRAORDINARY" "You say MEND, and you mean it. The pompon is the last thing to go. Griselda stands there with her mouth open. \"You put me BACK?\""
+     "\"PASS,\" says Dame Quillfeather, \"with honors. Any fool can turn a woman into a cosy. It takes a witch to turn a cosy into a woman.\"" "Little Mumbling has two witches now. One of them's good at it. The other one is good. They have tea on Tuesdays, from a pot that's just a pot. They always check."
+     "Griselda still sits very close to the teapot. She can't say why. When it's cold, she puts both arms round it and hums. Nobody mentions it. Philomena has knitted her a pompon.")))
 
 (defparameter *defaults*                        ; three for each verb, one after the other, for what isn't said above
   '((look "It's just what it looks like, for once." "Nothing odd about it. That IS odd." "You look at it. It looks away first.")

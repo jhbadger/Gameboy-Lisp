@@ -172,7 +172,7 @@
 (defparameter *hint-bytes* (loop for (f text) in *hints* append (cons (if f (flag f) 255) (text-place text))))
 (defparameter *default-bytes* (loop for k in '(look take open use talk hit look go glow mend change) append (loop for text in (cdr (assoc k *defaults*)) append (text-place text))))
 (defparameter *place-intros* (loop for p in *places* append (text-place (fourth p))))
-(defparameter *ending-texts* (loop for (nil nil a b c) in *endings* append (append (text-place a) (text-place b) (text-place c))))
+(defparameter *ending-texts* (loop for (nil nil . texts) in *endings* append (progn (unless (= (length texts) 4) (error "~S" texts)) (loop for text in texts append (text-place text)))))
 (defparameter *no-spells-place* (text-place *no-spells*)) (defparameter *no-things-place* (text-place *no-things*))
 (dolist (f *flags*) (unless (member f *set-somewhere*) (error "The flag ~S is never set" f)))
 (when (> (length *flags*) 100) (error "~D flags" (length *flags*)))

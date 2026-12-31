@@ -146,7 +146,7 @@
         (hide-sprites) (tell-ending n 0)
         (noise #x47 7) (white-out) (show-scene (aref ending-scene n) t) (start-song (known-as (song 'oops))) (white-in)))
   (frames 30)
-  (tell-ending n 1) (tell-ending n 2)
+  (tell-ending n 1) (tell-ending n 2) (tell-ending n 3)
   (blank-rows 0 6) (at-window 0 0) (put-row ending-names n 19) (at-window 0 1) (say (message found)) (put 32) (put-two (endings-seen)) (put 47) (put-two +endings+) (rule 2)
   (shelf-messages (message again) 2)
   (choose 2 3))
@@ -164,7 +164,7 @@
           (fade-out) (blank-rows 0 18) (window-to 96)
           (when (/= (aref ending-half n) 255) (show-scene (aref ending-half n) t) (fade-in) (tell-ending n 0) (fade-out))
           (show-scene (aref ending-scene n) t) (start-song (if (>= n 12) (known-as (song 'happy)) (known-as (song 'oops)))) (fade-in)
-          (tell-ending n 1) (tell-ending n 2) (fade-out) (start-song old))))
+          (tell-ending n 1) (tell-ending n 2) (tell-ending n 3) (fade-out) (start-song old))))
     (fade-out) (blank-rows 0 18) (window-to 96)))
 
 ;;; ---- a place ------------------------------------------------------------------------------------------------------------------------------------------------
