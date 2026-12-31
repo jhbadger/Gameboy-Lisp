@@ -1,0 +1,32 @@
+;;;; art-ginger.lisp -- four gingerbread houses on a kitchen table, their trays, and a hot currant.
+
+(in-package :gb-user)
+
+(defparameter *cloth-a* #x3E7C78) (defparameter *cloth-b* #x4C9088)
+(defun kitchen-cloth () (dotimes (y 18) (dotimes (x 20) (box (if (evenp (+ (floor x 2) (floor y 2))) *cloth-a* *cloth-b*) (* 8 x) (* 8 y) 8 8))))
+(defun gingerbread (n)
+  "A brick of 8 by 8 with icing of one of three kinds."
+  (drawn 8 8 (box #x703010 0 0 8 8) (box #xC87830 0 0 7 7) (box #xE8A050 0 0 7 1) (box #xE8A050 0 0 1 7)
+         (case n (0 (loop for x in '(1 2 3 4 5) for y in '(3 4 3 2 3) do (ink-dot x y *w*))) (1 (box *w* 2 2 3 3) (box #xC87830 3 3 1 1)) (t (ink-dot 1 1 *w*) (ink-dot 5 1 *w*) (ink-dot 3 3 *w*) (ink-dot 1 5 *w*) (ink-dot 5 5 *w*)))))
+(new-canvas 160 144) (kitchen-cloth)
+(make-scene 'ginger (copy-seq *canvas*)
+            (list (list 'brick-0 (gingerbread 0) 8 8) (list 'brick-1 (gingerbread 1) 8 8) (list 'brick-2 (gingerbread 2) 8 8) (list 'cloth-a (drawn 8 8 (box *cloth-a* 0 0 8 8)) 8 8) (list 'cloth-b (drawn 8 8 (box *cloth-b* 0 0 8 8)) 8 8)
+                  (list 'yard (drawn 8 8 (box #xF8F0D8 0 0 8 8) (box #xE8D8B0 2 2 1 1) (box #xE8D8B0 6 5 1 1)) 8 8)))
+(defparameter *guests* '(tamsin fergus pell kerensa dale bea morwenna kana ren aya))
+(dolist (who *guests*) (figure (list 'ginger-head who) 16 16 (setq *canvas* (bobble who nil))))
+(figure 'ginger-crumbs 16 16 (loop for (x y w h) in '((2 9 5 4) (8 11 6 4) (6 7 4 3) (11 8 3 2) (1 13 3 2)) do (box #x703010 x y w h) (box #xE8A050 x y (1- w) (1- h))))
+(defun tray (own)
+  (values (if own #xF8D050 #xE8E8F0) (if own #xB87820 #x8890A8)))
+(loop for own in '(t nil) for name in '(ginger-tray ginger-tray-other)
+      do (multiple-value-bind (c d) (tray own)
+           (figure (list name 0) 16 16 (box *ink* 0 5 16 6) (box c 1 6 14 3) (box d 1 9 14 1))
+           (figure (list name 1) 16 16 (line *ink* 2 0 13 11 4) (line c 3 1 13 11 2) (line d 3 3 12 12 1))
+           (figure (list name 2) 16 16 (box *ink* 5 0 6 16) (box c 6 1 3 14) (box d 9 1 1 14))))
+(dotimes (i 2) (figure (list 'ginger-ball i) 8 16 (oval *ink* 3.5 3.5 3.6) (oval #xE04058 3.5 3.5 2.6) (ink-dot 2 2 #xF8D050) (if (= i 0) (ink-dot 4 5 #xF8D050) (ink-dot 5 3 #xF8D050))))
+(figure 'ginger-bit 8 16 (box #x703010 1 1 4 4) (box #xE8A050 1 1 3 3))
+(make-sheet 'ginger)
+
+(defun cover-ginger ()
+  (new-canvas 160 144) (kitchen-cloth)
+  (loop for i below 5 do (dotimes (k 2) (put-canvas (gingerbread (mod (+ i k) 3)) 8 8 (+ 24 (* 8 k)) (* 8 i)) (put-canvas (gingerbread (mod (+ i k) 3)) 8 8 (* 8 i) (+ 24 (* 8 k))) (put-canvas (gingerbread (mod (+ i k) 3)) 8 8 (- 128 (* 8 k)) (* 8 i)) (put-canvas (gingerbread (mod (+ i k) 3)) 8 8 (- 152 (* 8 i)) (+ 24 (* 8 k)))))
+  (put-figure '(ginger-head fergus) 4 4) (put-figure '(ginger-head pell) 140 4) (put-figure '(ginger-tray 0) 20 50) (put-figure '(ginger-tray-other 2) 100 20) (put-figure '(ginger-ball 0) 60 36) (put-figure '(ginger-ball 1) 84 60) (put-figure 'ginger-bit 48 24) (put-figure 'ginger-bit 54 32))

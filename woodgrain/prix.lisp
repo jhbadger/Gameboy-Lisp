@@ -1,0 +1,156 @@
+;;;; prix.lisp -- LANTERN PRIX, after Pole Position (1982).
+;;;;
+;;;; Row D of the road is D lines below the horizon, 1 to 80, and shows what is 1920 / D steps away.  Things on the road have a distance in steps and a
+;;;; place beside its middle, in pixels as they are in row 64.  Actors: 0 Aya, with AX for the place, 1 to 4 the others, with AX for the distance and
+;;;; AY for the place, both in sixteenths.
+
+(in-package :gb-user)
+
+(defconst +horizon+ 48) (defconst +lap+ 8192)
+(defram way u16) (defram way-part u8) (defram speed u16) (defram high-gear bool) (defram bend-now i16) (defram sky-at i16) (defram clock u8) (defram clock-part u8)
+(defram course-no u8) (defram lap-no u8) (defram laps-done u8) (defram spin u8) (defram paid u8) (defram lamps u8) (defram gas bool)
+(defdata rows-of-far u8 (loop for z below 256 collect (if (< z 24) 80 (max 1 (min 80 (round 1920 z))))))
+(defdata bends (array i8 4 64)                  ; for every 128 steps of a lap, to the right or the left
+  (loop for c in '(((6 0) (6 3) (4 0) (5 -4) (3 0) (6 4) (4 -3) (5 0) (6 -5) (4 0) (5 3) (4 -2) (6 0))
+                   ((5 0) (8 2) (3 0) (6 -5) (5 5) (4 0) (4 -3) (7 0) (5 6) (4 -4) (4 3) (9 0))
+                   ((4 0) (3 4) (3 -4) (3 5) (3 -5) (6 0) (7 5) (4 0) (6 -6) (3 4) (3 -4) (5 6) (4 0) (4 -5) (6 0))
+                   ((4 0) (6 6) (3 -5) (5 0) (3 6) (3 -6) (3 6) (4 0) (7 -6) (4 3) (4 -6) (5 6) (4 -4) (9 0)))
+        do (assert (= 64 (reduce #'+ (mapcar #'first c)))) append (loop for (n b) in c append (loop repeat n collect (* 8 b)))))
+
+(defcode prix-rows ((at u8) (x u16) (dx i16) (page u8))
+  ;; From the bottom up, to PAGE and the next: X is how far to push, in 256ths, DX what each row adds to that; the second page of the grid has what is added to DX.
+  (ld a (mem x)) (ld c a) (ld a (mem (+ x 1))) (ld b a) (ld a (mem dx)) (ld e a) (ld a (mem (+ dx 1))) (ld d a)
+  (ld l 126)
+  row
+  (ld a (mem page)) (ld h a) (ld (hl) b)
+  (ld h (+ (hi cells) 4)) (ld a (mem at)) (add (hl)) (and 16) (jr z light) (ld a 80) light
+  (ld h a) (ld a (mem page)) (inc a) (push bc) (ld b h) (ld h a) (ld (hl) b) (pop bc)
+  (push hl) (ld a l) (and 7) (ld l a) (ld h (+ (hi cells) 5)) (ld a (hl)) (pop hl)
+  (bit 7 a) (jr z plus) (dec d) plus (add e) (ld e a) (jr nc small) (inc d) small
+  (ld a c) (add e) (ld c a) (ld a b) (adc d) (ld b a)
+  (dec l) (ld a l) (cp 46) (jr nz row)
+  (ret))
+(defroutine show-road ()
+  (begin-lines)
+  (band 0 48 (u8 sky-at) 0)
+  (let ((whole (ash bend-now -3)) (rest (u8 (logand bend-now 7))) (p (aref ax 0)))
+    (dotimes (i 8) (setf (grid (+ 256 (u16 i))) (u8 (- (i16 0) (+ whole (if (< (logand (* i 5) 7) rest) (i16 1) (i16 0)))))))
+    (prix-rows (u8 way) (u16 (+ (* p 20) 12288)) (- (i16 0) (ash p -2)) back))
+  (end-lines))
+(defroutine middle-of ((d u8)) (:returns i16)
+  "Where the middle of the road is on the screen in row D."
+  (let ((s (- 128 (i16 (peek (+ (* (u16 back) 256) (+ 46 d))))))) (cond ((< s -70) (+ s 256)) ((> s 230) (- s 256)) (t s))))
+(defroutine size-for ((d u8)) (:returns u8) (:near) (cond ((> d 68) 0) ((> d 49) 1) ((> d 33) 2) ((> d 21) 3) (t 4)))
+(defdata car-wide u8 '(16 12 8 8 4) :near t) (defdata car-high u8 '(32 32 16 16 16) :near t) (defdata lamp-wide u8 '(12 12 8 4 4) :near t) (defdata lamp-high u8 '(48 48 32 32 16) :near t)
+
+(defroutine clock-word () (hud-number 9 2 (u16 clock)))
+(defroutine speed-word () (hud-number 20 3 (+ speed (ash speed -2))) (hud-put 24 (if high-gear 72 76)))
+(defroutine new-rival ((i u8) (far i16))
+  (setf (aref ak i) (+ 1 (random-below 4)) (aref ax i) (* far 16) (aref ay i) (* (- (* (i16 (random-below 3)) 34) 34) 16) (aref as i) (+ 34 (+ (random-below 14) (* 2 (min 8 (+ course-no (ash laps-done -1)))))) (aref vy i) 0 (aref at i) (random-byte)))
+(defroutine crash ((long u8)) (when (= spin 0) (setf spin long) (noise #x46 6) (tell (message ouch))))
+
+(defroutine drive ()
+  (setf gas nil)
+  (if (> spin 0)
+      (progn (decf spin) (setf speed (if (> speed 6) (- speed 6) 0)) (when (> (far-apart (aref ax 0) 0) 640) (setf (aref ax 0) (- (aref ax 0) (ash (aref ax 0) -5)))))
+      (progn
+        (when (held up) (when (not high-gear) (setf high-gear t) (tone 20 2))) (when (held down) (when high-gear (setf high-gear nil) (tone 14 2)))
+        (setf gas (held a))
+        (if (held b) (setf speed (if (> speed 5) (- speed 5) 0))
+            (if gas
+                (if high-gear (if (< speed 90) (when (every 4) (incf speed)) (when (and (< speed 256) (if (< speed 200) t (every 4))) (incf speed)))
+                    (cond ((< speed 140) (incf speed 2)) ((> speed 143) (decf speed 2)) (t)))
+                (when (> speed 0) (decf speed))))
+        ;; the wheel, and the bend that pushes one out
+        (let ((turn (i16 (+ 6 (min 22 (ash speed -3))))))
+          (when (= speed 0) (setf turn 0))
+          (when (held left) (decf (aref ax 0) turn)) (when (held right) (incf (aref ax 0) turn)))
+        (decf (aref ax 0) (ash (* (ash bend-now -1) (i16 (ash speed -4))) -4))
+        ;; off the road, and into a lantern
+        (let ((off (far-apart (aref ax 0) 0)))
+          (when (> off 880) (when (> speed 80) (decf speed 3)) (when (and (every 4) (> speed 20)) (noise #x34 1)))
+          (when (> off 1120) (setf (aref ax 0) (if (> (aref ax 0) 0) 1120 (i16 -1120))) (when (> speed 60) (crash 60))))))
+  (let ((sum (+ (u16 way-part) speed))) (setf way-part (u8 (logand sum 63))) (incf way (ash sum -6)))
+  (let ((goal (i16 (aref bends (logand course-no 3) (logand (u8 (ash way -7)) 63))))) (when (> speed 0) (cond ((< bend-now goal) (incf bend-now)) ((> bend-now goal) (decf bend-now)))))
+  (when (every 2) (incf sky-at (ash (* (ash bend-now -2) (i16 (ash speed -5))) -5)))
+  (when (and (every 4) (= effect 0) gas) (noise (if high-gear #x71 #x62) 1)))
+(defroutine others-drive ()
+  (let ((i u8 1))
+    (while (< i 5)
+      (when (/= (aref ak i) 0)
+        (incf (aref ax i) (- (i16 (aref as i)) (i16 (ash speed -2))))
+        ;; they change over now and then, and the later ones get in the way
+        (incf (aref at i))
+        (when (= (logand (aref at i) 127) 0) (setf (aref vy i) (if (and (> (+ course-no laps-done) 3) (logtest (random-byte) 1)) (if (> (aref ax 0) (aref ay i)) 7 (i16 -7)) (- (i16 (random-below 15)) 7))))
+        (when (every 2) (incf (aref ay i) (aref vy i)))
+        (when (> (aref ay i) 640) (setf (aref ay i) 640)) (when (< (aref ay i) -640) (setf (aref ay i) -640))
+        (let ((far (ash (aref ax i) -4)))
+          (cond ((> far 330) (setf (aref ax i) 5280))
+                ((< far 12) (when (> speed 100) (points 50) (tone 31 1)) (new-rival i (+ 250 (i16 (random-below 60)))))
+                ((and (< far 34) (> far 20) (= spin 0) (< (far-apart (aref ay i) (aref ax 0)) 416)) (when (> speed 120) (crash 40)) (setf speed (min speed 90) (aref ax i) (* 42 16))))))
+      (incf i))))
+(defroutine pay-way ()
+  "Ten points for every 64 steps, and a second less for every sixty frames."
+  (when (/= paid (u8 (ash way -6))) (setf paid (u8 (ash way -6))) (points 10))
+  (incf clock-part)
+  (when (= clock-part 60) (setf clock-part 0) (when (> clock 0) (decf clock) (clock-word) (when (< clock 10) (tone 33 2)) (when (= clock 0) (tell (message time-up))))))
+
+(defroutine draw-prix ()
+  (show-road)
+  (begin-picture)
+  (when (or (= spin 0) (logtest ticks 2)) (draw (if (or (> spin 0) (held left right)) (image '(prix-own 1)) (image '(prix-own 0))) 64 94 (if (if (> spin 0) (logtest spin 8) (held left)) 32 0)))
+  ;; the nearest first
+  (let ((last i16 0))
+    (dotimes (k 4)
+      (let ((best u8 0) (far i16 4080)) (let ((i u8 1)) (while (< i 5) (when (and (/= (aref ak i) 0) (> (aref ax i) last) (< (aref ax i) far)) (setf far (aref ax i) best i)) (incf i)))
+        (when (= best 0) (return))
+        (setf last far)
+        (let* ((d (aref rows-of-far (u8 (ash far -4)))) (s (size-for d)) (x (+ (middle-of d) (ash (* (ash (aref ay best) -4) (i16 d)) -6))))
+          (when (> far 320) (draw (+ (image '(prix-car 0 0)) (u16 (+ (* 5 (- (aref ak best) 1)) s))) (- x (i16 (aref car-wide s))) (- (+ 49 d) (aref car-high s)) 0))))))
+  ;; a lantern every 64 steps, left and right in turn
+  (let ((far (+ 24 (- 63 (logand (u8 way) 63)))) (side (logtest (u8 (ash way -6)) 1)))
+    (dotimes (k 3)
+      (let* ((d (aref rows-of-far far)) (s (size-for d)) (off (i16 (ash (* (u16 d) 80) -6))) (m (middle-of d)))
+        (when (not (and (= k 0) (< far 26))) (draw (+ (image '(prix-lantern 0)) (u16 s)) (- (if side (- m off) (+ m off)) (i16 (aref lamp-wide s))) (- (+ 48 d) (aref lamp-high s)) 0)))
+      (setf side (not side)) (incf far 64)))
+  (frame))
+
+(defroutine open-course-no ()
+  "In the dark."
+  (case (logand course-no 3) (0 (open-scene (scene prix-0))) (1 (open-scene (scene prix-1))) (2 (open-scene (scene prix-2))) (t (open-scene (scene prix-3))))
+  (window-to 128)
+  (dotimes (l 128) (setf (grid l) (if (< l 47) 0 (u8 (min 255 (truncate 1920 (u16 (- l 46))))))))
+  (no-actors)
+  (setf way 0 way-part 0 speed 0 high-gear nil bend-now 0 spin 0 paid 0 lap-no 0 (aref ak 0) 1 (aref ax 0) 0)
+  (dotimes (i 4) (new-rival (+ i 1) (+ 90 (* (i16 i) 60))))
+  (setf rstat 8) (clock-word) (speed-word)
+  (draw-prix) (draw-prix) (fade-in) (tell (message ready)) (dotimes (i 60) (incf ticks) (draw-prix)) (tell (message qualify)) (tone 36 10))
+(defroutine lap-over ()
+  (decf way +lap+) (incf lap-no)
+  (when (< laps-done 90) (incf laps-done))
+  (if (= lap-no 1)
+      (progn (points (* 100 (u16 (min 30 clock)))) (tell (message grid)) (setf clock (min 99 (+ clock 44))))
+      (if (= lap-no 4)
+          (progn (tell (message course-clear)))
+          (progn (tell (message more-time)) (setf clock (min 99 (+ clock (- 47 (min 16 laps-done))))))))
+  (clock-word) (tone 34 5))
+(defroutine play-prix ()
+  (open-scene (scene prix-0)) (open-sheet (sheet prix)) (start-song (known-as (song 'road)))
+  (setf lives 0 course-no 0 laps-done 0 clock 70 clock-part 0) (open-hud) (hud-put 7 84)
+  (loop
+    (open-course-no)
+    (loop
+      (incf ticks) (incf long-ticks)
+      (when (= clock 0) (setf over t))
+      (drive) (others-drive) (pay-way)
+      (when (every 4) (speed-word))
+      (draw-prix)
+      (when (>= way +lap+) (lap-over))
+      (when over (return)) (when (= lap-no 4) (return)))
+    (when over (return))
+    ;; through the flag, and what is left on the clock counts
+    (dotimes (i 70) (incf ticks) (setf speed (if (> speed 3) (- speed 3) 0)) (drive) (draw-prix))
+    (while (> clock 0) (decf clock) (points 50) (clock-word) (tone 30 1) (draw-prix) (draw-prix))
+    (when (< course-no 90) (incf course-no))
+    (setf clock (- 62 (min 8 (* course-no 2)))))
+  (dotimes (i 90) (incf ticks) (setf speed (if (> speed 3) (- speed 3) 0)) (drive) (others-drive) (draw-prix)))
