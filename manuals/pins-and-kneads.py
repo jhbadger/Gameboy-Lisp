@@ -33,7 +33,7 @@ b.page('What you see',
 b.page('The ball',
     b.side('bot0', p('<b class="t">Off you go.</b> Hold ' + A + ' to pull the launcher, and let go. The longer, the harder.'), p('<b class="t">Keep it up.</b> Left is the left flipper, and ' + A + ' the right one. Hold a flipper up, and the ball can rest in it while you think.'), width=142),
     b.side('g0-10', p('<b class="t">Nudge.</b> ' + B + ' gives the table a knock, and the ball hops a little. It’s allowed, and it saves balls.'), p('But three in a hurry and it goes <b>TILT</b>. Then the flippers are dead, nothing counts, and the bonus is gone.'), width=142),
-    ul('You have <b>three balls</b> to a game.', 'For about the first <b>ten seconds</b> a lost ball comes straight back. The machine is kind, but not for long.', 'If a ball lies down somewhere and won’t move, nudge it.'))
+    ul('You have <b>three balls</b> to a game.', 'For about the first <b>ten seconds</b> a lost ball comes straight back. The machine is kind, but not for long.', 'If a ball lies down somewhere, it hops up by itself after three seconds or so. A nudge wakes it sooner.'))
 
 b.page('Points, lamps and stars',
     ul('<b>Times</b> is what everything is worth. At TIMES 4, a button pays four times as much. It can go up to 8, and starts from 1 again with each ball.', 'Each lamp you light and each cushion you hit makes the <b>bonus</b> a thousand bigger. When the ball is gone, it’s paid out, and TIMES counts there too.'),

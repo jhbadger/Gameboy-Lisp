@@ -270,9 +270,10 @@
   (dotimes (i +balls+)
     (when (and (= (aref ball-on i) 3) (/= (aref ball-wait i) 255)) (if (= (aref ball-wait i) 0) (ball-comes-out i) (decf (aref ball-wait i))))
     (when (= (aref ball-on i) 1)
-      (if (and (< (abs (aref ball-vx i)) 0.2) (< (abs (aref ball-vy i)) 0.2) (not (logtest pad #x21)))
+      ;; not its speed but its place, because a ball that lies between two slopes trembles
+      (if (and (< (u8 (+ (- (int (aref ball-x i)) (aref rest-x i)) 3)) 7) (< (u8 (+ (- (int (aref ball-y i)) (aref rest-y i)) 3)) 7) (not (logtest pad #x21)))
           (progn (incf (aref ball-lazy i)) (when (= (aref ball-lazy i) 200) (setf (aref ball-lazy i) 0 (aref ball-vy i) -3 (aref ball-vx i) (- (ash (fix (random-below 9)) -1) 2)) (tone 14 3)))
-          (setf (aref ball-lazy i) 0))))
+          (setf (aref ball-lazy i) 0 (aref rest-x i) (u8 (int (aref ball-x i))) (aref rest-y i) (u8 (int (aref ball-y i)))))))
   (when (and (> auto-balls 0) (= launcher-busy 0))
     (if (> auto-wait 0) (decf auto-wait) (let ((free nil)) (dotimes (i +balls+) (when (= (aref ball-on i) 0) (setf free t))) (when free (new-ball) (setf launcher-busy 20)) (decf auto-balls) (setf auto-wait 50))))
   (when (> launcher-busy 0) (decf launcher-busy) (when (= launcher-busy 0) (dotimes (i +balls+) (when (= (aref ball-on i) 2) (launch i (+ 48 (random-below 8))))))))
