@@ -11,6 +11,7 @@
 (defram ball-x (array ufix +balls+)) (defram ball-y (array ufix +balls+)) (defram ball-vx (array fix +balls+)) (defram ball-vy (array fix +balls+))
 (defram ball-in (array u8 +balls+))             ; the part it is over, 0 none
 (defram ball-wait (array u8 +balls+)) (defram ball-lazy (array u8 +balls+)) ; how long it is held; how long it has hardly moved
+(defram rest-x (array u8 +balls+)) (defram rest-y (array u8 +balls+)) ; where it was when it began to do so
 (defram b u8) (defram bx ufix) (defram by ufix) (defram vx fix) (defram vy fix) ; the one being moved
 (defram speed-of-hit fix)                       ; how hard the last thing was hit
 

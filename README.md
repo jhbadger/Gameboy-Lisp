@@ -2,6 +2,12 @@
 
 Games for the Game Boy, written in the Lisp of the Game Boy Tool Kit in [NeoGenera](https://github.com/jhbadger/neogenera).
 
+## Manuals
+
+Every game has an instruction booklet in the manner of those that lay in the boxes of Game Boy games: [Matching Pair](manuals/matching-pair.pdf), [Meidomon](manuals/meidomon.pdf), [Capsule Depths](manuals/capsule-depths.pdf), [Kana's Dream](manuals/kanas-dream.pdf), [Falling Tide](manuals/falling-tide.pdf), [Fast Fashion](manuals/fast-fashion.pdf), [Hem & Haw](manuals/hem-and-haw.pdf), [Hexpired](manuals/hexpired.pdf), [Kana's Casino](manuals/kanas-casino.pdf), [Penny Pennant](manuals/penny-pennant.pdf), [Pins & Kneads](manuals/pins-and-kneads.pdf) and [Woodgrain](manuals/woodgrain.pdf).
+
+The pages are square, and their number can be divided by four, so they can be printed as a booklet and stapled. To make one again after changing it, run `python3 manuals/matching-pair.py`. That needs Python 3 with Pillow, and Chromium or Chrome; the fonts are fetched the first time.
+
 ## Matching Pair
 
 A tennis RPG for the Game Boy Color, with the people of *Hand-Me-Downs: A Pick Your Path*. You are Kana. Ren coaches the tennis club and needs a partner for the Lantern Cup, so you climb the club ladder, one friend after another, and then play doubles with him.
